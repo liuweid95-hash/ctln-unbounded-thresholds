@@ -3,6 +3,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -156,11 +157,11 @@ where $v_w := (\sqrt{w_0},\dots,\sqrt{w_{m-1}},\sqrt{K})^T$ has $\|v_w\|^2 = S +
 U^T H(\varepsilon) U = \begin{pmatrix} (1-\varepsilon)(S+K) + \varepsilon \alpha(\varepsilon) & \varepsilon b(\varepsilon)^T \\ \varepsilon d(\varepsilon) & \varepsilon C_K(\varepsilon) \end{pmatrix},
 \]
 with $C_K(\varepsilon) := Q^T A_K(\varepsilon) Q \in \R^{m\times m}$. At $\varepsilon = 0$, the spectrum of $H(0)$ is $\{S+K, 0,\dots,0\}$, so by continuity of roots of polynomials, as $\varepsilon \to 0^+$ one eigenvalue $\lambda_0(\varepsilon)$ converges to $S + K > 0$ while the remaining $m$ eigenvalues $\lambda_1(\varepsilon),\dots,\lambda_m(\varepsilon)$ converge to $0$. Factoring $\varepsilon$ out of each of the last $m$ rows of $\varepsilon \mu I_{m+1} - U^T H(\varepsilon) U$ yields the scaled characteristic polynomial identity
-\[
+\begin{align*}
 \bigl(\varepsilon\mu - \lambda_0(\varepsilon)\bigr)\prod_{j=1}^m \left(\mu - \frac{\lambda_j(\varepsilon)}{\varepsilon}\right)
-= \varepsilon^{-m}\det\bigl(\varepsilon\mu I_{m+1} - U^T H(\varepsilon) U\bigr)
-= \det\begin{pmatrix} \varepsilon\mu - (1-\varepsilon)(S+K) - \varepsilon\alpha(\varepsilon) & -\varepsilon b(\varepsilon)^T \\ -d(\varepsilon) & \mu I_m - C_K(\varepsilon) \end{pmatrix}.
-\]
+&= \varepsilon^{-m}\det\bigl(\varepsilon\mu I_{m+1} - U^T H(\varepsilon) U\bigr) \\
+&= \det\begin{pmatrix} \varepsilon\mu - (1-\varepsilon)(S+K) - \varepsilon\alpha(\varepsilon) & -\varepsilon b(\varepsilon)^T \\ -d(\varepsilon) & \mu I_m - C_K(\varepsilon) \end{pmatrix}.
+\end{align*}
 As $\varepsilon \to 0^+$, the right-hand side converges coefficient-wise in $\mu$ to $-(S+K)\det(\mu I_m - C_K)$, where $C_K := Q^T A_K(0) Q$, while $\varepsilon\mu - \lambda_0(\varepsilon) \to -(S+K) \neq 0$ uniformly on compact subsets of $\C$. By Hurwitz's theorem, the multiset $\{\lambda_1(\varepsilon)/\varepsilon,\dots,\lambda_m(\varepsilon)/\varepsilon\}$ converges as $\varepsilon \to 0^+$ to the multiset of eigenvalues $\{\mu_1(K),\dots,\mu_m(K)\}$ of $C_K$ (in particular, $\lambda_j(\varepsilon) = \varepsilon\mu_j(K) + o(\varepsilon)$ with no simplicity assumption required).
 
 To evaluate $\lim_{K\to\infty} \operatorname{spec}(C_K)$, define the linear isomorphism $L_K : \R^m \to u^\perp$ by $L_K x := (x, -K^{-1/2}\sqrt{w_{\mathrm{core}}}^T x)^T$. Then $C_K$ is similar to $(L_K^T L_K)^{-1} L_K^T A_K(0) L_K$, with $L_K^T L_K = I_m + K^{-1}\sqrt{w_{\mathrm{core}}}\sqrt{w_{\mathrm{core}}}^T \to I_m$. Since column $m$ of $N_0$ is zero and $(N_0)_{m,0} = 1$ with $w_0 = 1$, direct block multiplication gives
@@ -358,19 +359,19 @@ Fix $k \ge 2$ and $q \in (1, 2k-1)$. Choose $R \ge R_0(k,q)$ by Proposition~\ref
 
 \section{Lean~4 Machine-Verified Finite Witnesses (Stage~1)}
 
-Alongside the analytic proof of Theorem~\ref{thm:main}, we formalized and machine-verified six concrete finite non-clique CTLN witnesses in \textbf{Lean~4.33.1 + Mathlib} (companion repository \texttt{ctln-unbounded-thresholds}, Stage~1: clean \texttt{lake build} in $51.04\,$s, 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide}, all 33 core theorems audited via \texttt{\#print axioms} to depend solely on \texttt{[propext, Classical.choice, Quot.sound]}):
+Alongside the analytic proof of Theorem~\ref{thm:main}, we formalized and machine-verified six concrete finite non-clique CTLN witnesses in \textbf{Lean~4.33.1 + Mathlib} (companion repository \texttt{ctln-\allowbreak unbounded-\allowbreak thresholds}, Stage~1: clean \texttt{lake build} in $51.04\,$s, 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_\allowbreak decide}, all 33 core theorems audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}):
 
-\begin{itemize}
+\begin{itemize}\sloppy
 \item \texttt{CTLN/Defs.lean} (652 lines): formalizes CTLN non-edge matrices, legal parameters, full-support positivity, full-support and global Curto--Morrison--Geneson nondegeneracy (\texttt{IsNondegenerate}), and the exact rational $LDL^T$ Lyapunov positive-stability theorem proving $\forall \lambda \in \operatorname{spec}(M), \RePart(\lambda) > 0$.
-\item \texttt{CTLN/Quotient.lean} (1039 lines): formalizes Lemma~\ref{lem:quotient} (exact characteristic polynomial factorization $\chi_{I_n - W}(X) = (X-\varepsilon)^{n-m}\chi_{M_{\mathrm{quot}}}(X)$, transverse eigenspace, spectral stability equivalence, positivity lifting) and an exact count-tuple reduction for global nondegeneracy.
-\item \texttt{CTLN/Witness/W1..W6.lean}: machine-checks all six concrete witnesses in Table~\ref{tab:witnesses} (with exact entry-by-entry rational agreement against \texttt{witnesses\_exact.json} and \texttt{verify\_all\_witnesses.py}). Note that $W_5$ and $W_6$ are standalone compact witnesses using unscaled $W_0 = \lcm(1,\dots,k-1)$ for smaller neuron counts, whereas Theorem~\ref{thm:main} uses $W_0 = R\cdot\lcm(1,\dots,k-1)$ to establish uniform scale separation across all $k \ge 2$ and $M \ge 1$.
+\item \texttt{CTLN/Quotient.lean} (1039 lines): formalizes Lemma~\ref{lem:quotient} (exact characteristic polynomial factorization $\chi_{I_n - W}(X) = (X-\varepsilon)^{n-m}\chi_{M_{\mathrm{quot}}}(X)$, transverse eigenspace, spectral stability equivalence, and positivity lifting) together with an exact count-tuple reduction for global nondegeneracy.
+\item \texttt{CTLN/Witness/W1..W6.lean}: machine-checks all six concrete witnesses in Table~\ref{tab:witnesses} (with exact entry-by-entry rational agreement against \texttt{witnesses\_\allowbreak exact.json} and \texttt{verify\_\allowbreak all\_\allowbreak witnesses.py}). Note that $W_5$ and $W_6$ are standalone compact witnesses using unscaled $W_0 = \lcm(1,\dots,k-1)$ for smaller neuron counts, whereas Theorem~\ref{thm:main} uses $W_0 = R\cdot\lcm(1,\dots,k-1)$ to establish uniform scale separation across all $k \ge 2$ and $M \ge 1$.
 \end{itemize}
 
 \begin{remark}[Strict Verification Scope Boundary]
 Stage~1 of the Lean~4 repository formally certifies Lemma~\ref{lem:quotient}, the rational Lyapunov positive-stability theorem, and the exact positivity, positive-stability, and full-support nondegeneracy of all six witnesses in Table~\ref{tab:witnesses}. Specifically:
 \begin{enumerate}
 \item For $W_1$ ($n=6, q=583/500$) and $W_2$ ($n=8, q=33/25$), global \texttt{IsNondegenerate} across all $2^6-1=63$ and $2^8-1=255$ subsets is machine-verified directly in Lean~4, yielding fully Lean-certified lower bounds $q^*(6) \ge 583/500$ and $q^*(8) \ge 33/25$.
-\item For $W_3$ ($n=32, q=2$) and $W_4$ ($n=107, q=13/5$), positivity, positive-stability, and \texttt{FullSupportNondegenerate} are machine-verified in Lean~4, while global nondegeneracy across all $2^{32}-1$ and $2^{107}-1$ subsets is verified via exact rational (\texttt{Fraction}) enumeration of all $2{,}495$ and $9{,}695$ count tuples in \texttt{scripts/check\_nondegeneracy.py}.
+\item For $W_3$ ($n=32, q=2$) and $W_4$ ($n=107, q=13/5$), positivity, positive-stability, and \texttt{FullSupportNondegenerate} are machine-verified in Lean~4, while global nondegeneracy across all $2^{32}-1$ and $2^{107}-1$ subsets is verified via exact rational (\texttt{Fraction}) enumeration of all $2{,}495$ and $9{,}695$ count tuples in \texttt{scripts/check\_\allowbreak nondegeneracy.py}.
 \item For $W_5$ ($n=100{,}339, q=9/2$) and $W_6$ ($n=10{,}069{,}305, q=13/2$), positivity, positive-stability, and \texttt{FullSupportNondegenerate} are machine-verified in Lean~4, and exact rational Python checks all $2^{10}-1=1{,}023$ and $2^{13}-1=8{,}191$ full-cluster subsets (which do not cover arbitrary cross-cluster subsets). The mathematical lower bounds $q^*(100{,}339) \ge 9/2$ and $q^*(10{,}069{,}305) \ge 13/2$ follow by combining these Lean-verified fixed-point and stability certificates with openness and Lemma~\ref{lem:nondeg} at a nearby $\varepsilon$ on the fixed-$q$ curve; that existence bridge is not yet formalized in Lean~4.
 \end{enumerate}
 Machine formalization of the general asymptotic Theorem~\ref{thm:main} ($\lim_{n\to\infty} q^*(n) = +\infty$) is tracked separately as Stage~2 and is not claimed as Lean-verified here.
@@ -380,16 +381,18 @@ Machine formalization of the general asymptotic Theorem~\ref{thm:main} ($\lim_{n
 \centering
 \caption{Standalone finite non-clique CTLN witnesses (Stage~1, \texttt{ctln-unbounded-thresholds}). Positivity, positive-stability, and \texttt{FullSupportNondegenerate} are machine-verified in Lean~4 for all six witnesses; global nondegeneracy scope is listed explicitly.}
 \label{tab:witnesses}
-\begin{tabular}{llrrlll}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.6cm} r r l l >{\raggedright\arraybackslash}p{4.4cm}@{}}
 \toprule
-Witness & Construction & $m$ & Neurons $n$ & Exact $q$ & Exact $\varepsilon$ & Global Nondegeneracy / $q^*(n)$ Scope \\
+ID & Construction & $m$ & Neurons $n$ & Exact $q$ & $\varepsilon$ & Global Nondegeneracy / $q^*(n)$ Scope \\
 \midrule
 $W_1$ & $6$-neuron core + $1$ clone & $6$ & $6$ & $583/500 = 1.166$ & $10^{-4}$ & Global in Lean~4 ($63$ subsets) \\
 $W_2$ & $5$-core + $3$ clones & $6$ & $8$ & $33/25 = 1.32$ & $10^{-3}$ & Global in Lean~4 ($255$ subsets) \\
 $W_3$ & $k=2$ cascade ($K=25$) & $7$ & $32$ & $2$ & $10^{-4}$ & Global via $2{,}495$ count tuples ($\Q$) \\
 $W_4$ & $k=2$ cascade ($K=100$) & $7$ & $107$ & $13/5 = 2.6$ & $10^{-4}$ & Global via $9{,}695$ count tuples ($\Q$) \\
-$W_5$ & $k=3$ compact ($W_0=2, R=20, M=5$) & $10$ & $100{,}339$ & $9/2 = 4.5$ & $10^{-7}$ & $1{,}023$ full-cluster ($\Q$); $q^*(n)$ via Lem.~\ref{lem:nondeg} \\
-$W_6$ & $k=4$ compact ($W_0=6, R=20, M=20$) & $13$ & $10{,}069{,}305$ & $13/2 = 6.5$ & $10^{-9}$ & $8{,}191$ full-cluster ($\Q$); $q^*(n)$ via Lem.~\ref{lem:nondeg} \\
+$W_5$ & $k=3$ compact ($W_0{=}2, R{=}20, M{=}5$) & $10$ & $100{,}339$ & $9/2 = 4.5$ & $10^{-7}$ & $1{,}023$ full-cluster ($\Q$); $q^*(n)$ via Lem.~\ref{lem:nondeg} \\
+$W_6$ & $k=4$ compact ($W_0{=}6, R{=}20, M{=}20$) & $13$ & $10{,}069{,}305$ & $13/2 = 6.5$ & $10^{-9}$ & $8{,}191$ full-cluster ($\Q$); $q^*(n)$ via Lem.~\ref{lem:nondeg} \\
 \bottomrule
 \end{tabular}
 \end{table}
