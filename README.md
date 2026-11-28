@@ -1,8 +1,10 @@
 # `ctln-unbounded-thresholds`
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24619310.svg)](https://doi.org/10.5281/zenodo.24619310)
+
 Lean 4 (`v4.33.1` + Mathlib `v4.33.1`) formal verification companion repository for:
 
-> **Weida Liu**, *Unbounded Parameter Thresholds for Non-Clique Stable Fixed Points in Combinatorial Threshold-Linear Networks* (**v1.3, November 2026**) — LaTeX source: [`paper/Unbounded_CTLN_Thresholds_Weida_Liu_v1.3.tex`](paper/Unbounded_CTLN_Thresholds_Weida_Liu_v1.3.tex).
+> **Weida Liu**, *Unbounded Parameter Thresholds for Non-Clique Stable Fixed Points in Combinatorial Threshold-Linear Networks* (**v1.3, November 2026**) — LaTeX source: [`paper/Unbounded_CTLN_Thresholds_Weida_Liu_v1.3.tex`](paper/Unbounded_CTLN_Thresholds_Weida_Liu_v1.3.tex) | Compiled PDF: [`paper/Unbounded_CTLN_Thresholds_Weida_Liu_v1.3.pdf`](paper/Unbounded_CTLN_Thresholds_Weida_Liu_v1.3.pdf) | Zenodo Version DOI: [`10.5281/zenodo.24619310`](https://doi.org/10.5281/zenodo.24619310) (Concept DOI: [`10.5281/zenodo.24619309`](https://doi.org/10.5281/zenodo.24619309), Record: <https://zenodo.org/records/24619310>).
 
 ---
 

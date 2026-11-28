@@ -26,7 +26,7 @@
 \DeclareMathOperator{\ImPart}{Im}
 
 \title{Unbounded Parameter Thresholds for Non-Clique Stable Fixed Points in Combinatorial Threshold-Linear Networks}
-\author{Weida Liu\thanks{Guangzhou, China. Email: \texttt{liuweid95@gmail.com}}}
+\author{Weida Liu\thanks{Guangzhou, China. Email: \texttt{liuweid95@gmail.com}. Companion Lean~4 repository (Stage~1): \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds}; Zenodo archival DOI: \href{https://doi.org/10.5281/zenodo.24619310}{\texttt{10.5281/zenodo.24619310}}.}}
 \date{November 2026 (v1.3)}
 
 \begin{document}
@@ -41,7 +41,7 @@ This left open whether any dimension-independent constant threshold $q_0$ suffic
 \]
 Our proof combines four elementary ingredients: (i) an algebraic test-point lemma at $\varepsilon_* = 1 + q$ establishing nondegeneracy at \emph{exact} fixed $q > 1$; (ii) an exact weighted-quotient blow-up reduction; (iii) a zero-column clone \emph{rank-one subtraction lemma} yielding an effective matrix $M_{\mathrm{eff}}$ of constant trace $\tr(M_{\mathrm{eff}}) = -1$ and advancing the neuron count $n$ in unit increments $K \mapsto K + 1$; and (iv) an explicit $(3k+1)$-class \emph{$M$-amplified multiscale cascade tower} whose characteristic factor satisfies $P_k(\lambda) = E_k(\lambda) + \frac{1}{2k} E_k'(\lambda)$, yielding an explicit uniform root bound $\bigl|\RePart(\lambda) + \frac{1}{2k}\bigr| \le \frac{7(k-1)}{k^2}R^{-1/2}$ for all $R \ge 256$ and all $M \ge 1$, while a quadratic $M^2$-vs.-$M$ asymmetry guarantees strict positivity for all $q < 2k - 1$.
 
-In a companion Lean~4.33.1 + Mathlib repository (\texttt{ctln-unbounded-thresholds}, Stage~1: 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide}, standard axioms only), we machine-verify the weighted-quotient reduction (Lemma~\ref{lem:quotient}), a rational $LDL^T$ Lyapunov positive-stability theorem, and six concrete finite non-clique CTLN witnesses reaching $q = 583/500$ ($n=6$) and $q = 33/25$ ($n=8$) with full Lean-verified global nondegeneracy, plus $q = 2$ ($n=32$), $q = 13/5$ ($n=107$), $q = 9/2$ ($n=100{,}339$), and $q = 13/2$ ($n=10{,}069{,}305$) with Lean-verified positivity, positive-stability, and full-support nondegeneracy. Machine formalization of the general asymptotic Theorem~\ref{thm:main} is tracked separately as Stage~2.
+In a companion Lean~4.33.1 + Mathlib repository (\texttt{ctln-unbounded-thresholds}, DOI: \href{https://doi.org/10.5281/zenodo.24619310}{\texttt{10.5281/zenodo.24619310}}, Stage~1: 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_decide}, standard axioms only), we machine-verify the weighted-quotient reduction (Lemma~\ref{lem:quotient}), a rational $LDL^T$ Lyapunov positive-stability theorem, and six concrete finite non-clique CTLN witnesses reaching $q = 583/500$ ($n=6$) and $q = 33/25$ ($n=8$) with full Lean-verified global nondegeneracy, plus $q = 2$ ($n=32$), $q = 13/5$ ($n=107$), $q = 9/2$ ($n=100{,}339$), and $q = 13/2$ ($n=10{,}069{,}305$) with Lean-verified positivity, positive-stability, and full-support nondegeneracy. Machine formalization of the general asymptotic Theorem~\ref{thm:main} is tracked separately as Stage~2.
 \end{abstract}
 
 \section{Introduction}
@@ -359,7 +359,7 @@ Fix $k \ge 2$ and $q \in (1, 2k-1)$. Choose $R \ge R_0(k,q)$ by Proposition~\ref
 
 \section{Lean~4 Machine-Verified Finite Witnesses (Stage~1)}
 
-Alongside the analytic proof of Theorem~\ref{thm:main}, we formalized and machine-verified six concrete finite non-clique CTLN witnesses in \textbf{Lean~4.33.1 + Mathlib} (companion repository \texttt{ctln-\allowbreak unbounded-\allowbreak thresholds}, Stage~1: clean \texttt{lake build} in $51.04\,$s, 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_\allowbreak decide}, all 33 core theorems audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}):
+Alongside the analytic proof of Theorem~\ref{thm:main}, we formalized and machine-verified six concrete finite non-clique CTLN witnesses in \textbf{Lean~4.33.1 + Mathlib} (companion repository \texttt{ctln-\allowbreak unbounded-\allowbreak thresholds}, Zenodo DOI: \href{https://doi.org/10.5281/zenodo.24619310}{\texttt{10.5281/\allowbreak zenodo.24619310}}, Stage~1: clean \texttt{lake build} in $51.04\,$s, 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_\allowbreak decide}, all 33 core theorems audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}):
 
 \begin{itemize}\sloppy
 \item \texttt{CTLN/Defs.lean} (652 lines): formalizes CTLN non-edge matrices, legal parameters, full-support positivity, full-support and global Curto--Morrison--Geneson nondegeneracy (\texttt{IsNondegenerate}), and the exact rational $LDL^T$ Lyapunov positive-stability theorem proving $\forall \lambda \in \operatorname{spec}(M), \RePart(\lambda) > 0$.
