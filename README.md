@@ -41,11 +41,11 @@ This repository strictly separates **Stage 1** (machine-checked in Lean 4 with 0
 
 ### Stage 2 — Pending Future Formalization Target (NOT yet formalized in Lean 4)
 
-- **Theorem 1.1** ($\lim_{n\to\infty} q^*(n) = +\infty$), comprising:
-  - **Lemma 2.1** (Fixed-$q$ Nondegeneracy at $\varepsilon_* = 1 + q$),
-  - **Lemma 2.3** (Zero-Column Clone Rank-One Subtraction, scaled characteristic polynomial convergence $\lambda_j(\varepsilon) = \varepsilon \mu_j(K) + o(\varepsilon)$),
-  - **Proposition 3.1** (based on $P_k(\lambda) = E_k(\lambda) + \frac{1}{2k} E_k'(\lambda)$, explicit root intervals, and closed-form square-root imaginary-part bound $\lvert\operatorname{Re}(z) + \frac{1}{2k}\rvert \le \frac{7(k-1)}{k^2} R^{-1/2}$),
-  - **Proposition 3.2** (Quadratic $M$-amplification positivity).
+- **Theorem 1.1** ($`\lim_{n\to\infty} q^*(n) = +\infty`$), comprising:
+  - **Lemma 2.1** (Fixed-$`q`$ Nondegeneracy at $`\varepsilon_* = 1 + q`$),
+  - **Lemma 2.3** (Zero-Column Clone Rank-One Subtraction, scaled characteristic polynomial convergence $`\lambda_j(\varepsilon) = \varepsilon \mu_j(K) + o(\varepsilon)`$),
+  - **Proposition 3.1** (based on $`P_k(\lambda) = E_k(\lambda) + \frac{1}{2k} E_k'(\lambda)`$, explicit root intervals, and closed-form square-root imaginary-part bound $`|\mathrm{Re}(z) + \frac{1}{2k}| \le \frac{7(k-1)}{k^2} R^{-1/2}`$),
+  - **Proposition 3.2** (Quadratic $`M`$-amplification positivity).
 
 ---
 
