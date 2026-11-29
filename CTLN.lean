@@ -1,5 +1,6 @@
 import CTLN.AffinePositivity
 import CTLN.Defs
+import CTLN.IVTBracketing
 import CTLN.Nondegeneracy
 import CTLN.OpennessBridge
 import CTLN.Quotient
