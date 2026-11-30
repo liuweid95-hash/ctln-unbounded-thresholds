@@ -64,7 +64,7 @@ q := \frac{\delta(1-\varepsilon)}{\varepsilon},
 \]
 the legal range is equivalently $q > 1$.
 
-A central theme of CTLN theory is predicting emergent dynamics solely from the graph $G$ \cite{ParmeleeAlvarezCurtoMorrison2022,MorrisonDegeratuItskovCurto2024}. Every target-free clique (a bidirected clique $\sigma \subseteq [n]$ with no outside vertex receiving edges from all of $\sigma$) supports a linearly stable fixed point. The \emph{target-free clique conjecture} \cite{MorrisonDegeratuItskovCurto2024} posited that in every nondegenerate CTLN, target-free cliques are the \emph{only} supports of stable fixed points; this was known for symmetric graphs, oriented graphs, and supports of size at most four. In July 2026, Geneson \cite{Geneson2026} disproved the conjecture by exhibiting a six-neuron graph with a non-clique full-support stable fixed point at $\delta = 29\varepsilon/25$ ($q \to 29/25 = 1.16$ as $\varepsilon \to 0^+$), and simultaneously improved the universal sufficient condition guaranteeing the conjecture from $q > n^2 - n - 1$ to the linear bound
+A central theme of CTLN theory is predicting emergent dynamics directly from the underlying graph $G$ via parameter-independent graph rules \cite{CurtoGenesonsurvey,ParmeleeAlvarezCurtoMorrison2022,CurtoMorrison2023,MorrisonDegeratuItskovCurto2024}. Every target-free clique (a bidirected clique $\sigma \subseteq [n]$ with no outside vertex receiving edges from all of $\sigma$) supports a linearly stable fixed point. The \emph{target-free clique conjecture} \cite{MorrisonDegeratuItskovCurto2024,CurtoMorrison2023} posited that in every nondegenerate CTLN, target-free cliques are the \emph{only} supports of stable fixed points. Prior work established this classification for symmetric graphs \cite{CurtoMorrison2016}, oriented graphs \cite{MorrisonDegeratuItskovCurto2024}, supports of size at most four \cite[Theorem~1.6]{CurtoGenesonMorrison2024}, and several additional graph families and parameter regimes \cite{CurtoGenesonMorrison2024}, including the universal quadratic sufficient condition $q > n^2 - n - 1$ \cite[Theorem~1.9]{CurtoGenesonMorrison2024} guaranteeing no non-clique stable fixed points on $n$ neurons. In July 2026, Geneson \cite{Geneson2026} disproved the conjecture by exhibiting a six-neuron graph with a non-clique full-support stable fixed point at $\delta = 29\varepsilon/25$ ($q \to 29/25 = 1.16$ as $\varepsilon \to 0^+$), and simultaneously sharpened the universal sufficient bound from $q > n^2 - n - 1$ to the linear bound
 \begin{equation}\label{eq:geneson_upper}
 q \ge n - 2 - \frac{n-3}{2}\varepsilon.
 \end{equation}
@@ -125,7 +125,7 @@ Then:
 \end{lemma}
 
 \begin{proof}
-Let $P \in \{0,1\}^{n\times m}$ be the cluster indicator matrix, so $P^T P = D_w$, $N = P N_0 P^T$, and $J_n = P \1_m \1_m^T P^T$. Any vector $z \in \ker(P^T)$ satisfies $N z = 0$ and $J_n z = 0$, hence $(I_n - W)z = \varepsilon z$ on the $(n-m)$-dimensional subspace $\ker(P^T)$. On the $m$-dimensional invariant subspace $\operatorname{im}(P)$, $(I_n - W) P y = P M_{\mathrm{quot}}(\varepsilon,\delta) y$, yielding both (1) and (2). (Lemma~\ref{lem:quotient} is fully formalized in Lean~4 in \texttt{CTLN/Quotient.lean}.)
+Let $P \in \{0,1\}^{n\times m}$ be the cluster indicator matrix, so $P^T P = D_w$, $N = P N_0 P^T$, and $J_n = P \1_m \1_m^T P^T$. Any vector $z \in \ker(P^T)$ satisfies $N z = 0$ and $J_n z = 0$, hence $(I_n - W)z = \varepsilon z$ on the $(n-m)$-dimensional subspace $\ker(P^T)$. On the $m$-dimensional invariant subspace $\operatorname{im}(P)$, $(I_n - W) P y = P M_{\mathrm{quot}}(\varepsilon,\delta) y$, yielding both (1) and (2). (Lemma~\ref{lem:quotient} is formalized over rational parameters $\varepsilon, \delta \in \Q$ in Lean~4 in \texttt{CTLN/Quotient.lean}.)
 \end{proof}
 
 \begin{lemma}[Zero-Column Clone Rank-One Subtraction]\label{lem:rank1}
@@ -363,7 +363,7 @@ Alongside the analytic proof of Theorem~\ref{thm:main}, we formalized and machin
 
 \begin{itemize}\sloppy
 \item \texttt{CTLN/Defs.lean} (652 lines): formalizes CTLN non-edge matrices, legal parameters, full-support positivity, full-support and global Curto--Morrison--Geneson nondegeneracy (\texttt{IsNondegenerate}), and the exact rational $LDL^T$ Lyapunov positive-stability theorem proving $\forall \lambda \in \operatorname{spec}(M), \RePart(\lambda) > 0$.
-\item \texttt{CTLN/Quotient.lean} (1039 lines): formalizes Lemma~\ref{lem:quotient} (exact characteristic polynomial factorization $\chi_{I_n - W}(X) = (X-\varepsilon)^{n-m}\chi_{M_{\mathrm{quot}}}(X)$, transverse eigenspace, spectral stability equivalence, and positivity lifting) together with an exact count-tuple reduction for global nondegeneracy.
+\item \texttt{CTLN/Quotient.lean} (1039 lines): formalizes Lemma~\ref{lem:quotient} over rational parameters $\varepsilon, \delta \in \Q$ (exact characteristic polynomial factorization $\chi_{I_n - W}(X) = (X-\varepsilon)^{n-m}\chi_{M_{\mathrm{quot}}}(X)$, transverse eigenspace, spectral stability equivalence, and positivity lifting) together with an exact count-tuple reduction for global nondegeneracy.
 \item \texttt{CTLN/Witness/W1..W6.lean}: machine-checks all six concrete witnesses in Table~\ref{tab:witnesses} (with exact entry-by-entry rational agreement against \texttt{witnesses\_\allowbreak exact.json} and \texttt{verify\_\allowbreak all\_\allowbreak witnesses.py}). Note that $W_5$ and $W_6$ are standalone compact witnesses using unscaled $W_0 = \lcm(1,\dots,k-1)$ for smaller neuron counts, whereas Theorem~\ref{thm:main} uses $W_0 = R\cdot\lcm(1,\dots,k-1)$ to establish uniform scale separation across all $k \ge 2$ and $M \ge 1$.
 \end{itemize}
 
@@ -401,18 +401,33 @@ $W_6$ & $k=4$ compact ($W_0{=}6, R{=}20, M{=}20$) & $13$ & $10{,}069{,}305$ & $1
 
 Theorem~\ref{thm:main} settles the qualitative divergence $\lim_{n\to\infty} q^*(n) = +\infty$, leaving open the exact asymptotic growth rate of $q^*(n)$ between our multiscale tower lower bound and Geneson's linear upper bound $q^*(n) \le n - 2$. Determining whether $q^*(n) = \Omega(\log n)$, $\Omega(\sqrt{n})$, or $\Theta(n)$ remains an inviting open problem for combinatorial dynamical systems and theoretical neuroscience.
 
+\section*{Acknowledgments}
+
+The author thanks Jesse Geneson and Carina Curto for their prompt reading of an earlier draft, independent verification of the analytic proof and Lean~4 Stage~1 sources, and helpful suggestions regarding prior literature and formalization scope.
+
+During the preparation of this work, the author used AI-based tools---specifically Google Gemini (Gemini~4.0 Neon), Google Antigravity with Gemini~4.0 Neon, and OpenAI ChatGPT (ChatGPT~6.0 Astra)---to assist with exploring graph constructions, checking intermediate algebraic bounds, drafting exposition, and generating Lean~4 and Python verification scripts. All finite witnesses were independently checked by the Lean~4.33.1 kernel and exact rational arithmetic, and the author takes full responsibility for the mathematical accuracy and content of the paper.
+
 \begin{thebibliography}{9}
 \bibitem{Geneson2026}
 J.~Geneson, \emph{A six-neuron counterexample to the target-free clique conjecture}, arXiv:2607.21396, July 2026.
 
+\bibitem{CurtoGenesonMorrison2024}
+C.~Curto, J.~Geneson, and K.~Morrison, \emph{Stable fixed points of combinatorial threshold-linear networks}, Advances in Applied Mathematics \textbf{154} (2024), 102652.
+
 \bibitem{MorrisonDegeratuItskovCurto2024}
 K.~Morrison, A.~Degeratu, V.~Itskov, and C.~Curto, \emph{Diversity of emergent dynamics in competitive threshold-linear networks}, SIAM Journal on Applied Dynamical Systems \textbf{23} (2024), no.~1, 855--884.
+
+\bibitem{CurtoMorrison2023}
+C.~Curto and K.~Morrison, \emph{Graph rules for recurrent neural network dynamics}, Notices of the American Mathematical Society \textbf{70} (2023), no.~4, 536--551.
 
 \bibitem{ParmeleeAlvarezCurtoMorrison2022}
 C.~Parmelee, J.~Londono~Alvarez, C.~Curto, and K.~Morrison, \emph{Sequential attractors in combinatorial threshold-linear networks}, SIAM Journal on Applied Dynamical Systems \textbf{21} (2022), no.~2, 1597--1630.
 
 \bibitem{CurtoGenesonsurvey}
 C.~Curto, J.~Geneson, and K.~Morrison, \emph{Fixed points of competitive threshold-linear networks}, Neural Computation \textbf{31} (2019), 94--155.
+
+\bibitem{CurtoMorrison2016}
+C.~Curto and K.~Morrison, \emph{Pattern completion in symmetric threshold-linear networks}, Neural Computation \textbf{28} (2016), no.~12, 2825--2852.
 \end{thebibliography}
 
 \end{document}

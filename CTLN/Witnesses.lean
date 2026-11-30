@@ -17,9 +17,13 @@ from `witnesses_exact.json`:
 - `W5_k3_q450`: `n = 100,339` (10 quotient classes), `q = 9/2 = 4.50` (`FullSupportNondegenerate` in Lean)
 - `W6_k4_q650`: `n = 10,069,305` (13 quotient classes), `q = 13/2 = 6.50` (`FullSupportNondegenerate` in Lean)
 
-**Scope note**: This theorem certifies the six concrete finite lower bounds on `q*(n)` only.
-The general asymptotic divergence theorem (`lim_{n → ∞} q*(n) = +∞`, Theorem 1.1 of v1.1) is a
-separate Stage 2 formalization target and is NOT claimed here.
+**Scope note**: This theorem certifies global `IsNondegenerate` (and thus the concrete lower bounds
+`q*(6) ≥ 583/500` and `q*(8) ≥ 33/25`) directly in Lean 4 for `W1` and `W2`. For `W3`–`W6`, the Lean
+clauses certify non-cliqueness, legal parameters, exact `q`, full-support positivity, positive-stability,
+and `FullSupportNondegenerate` (omitting global `IsNondegenerate` in Lean; see Remark 4.1 of the paper
+and `README.md` for the exact rational Python count-tuple checks for `W3`–`W4` and the Lemma 2.1 +
+openness bridge for `W5`–`W6`). The general asymptotic divergence theorem (`lim_{n → ∞} q*(n) = +∞`,
+Theorem 1.1) is a separate Stage 2 formalization target and is NOT claimed here.
 -/
 
 namespace CTLN
