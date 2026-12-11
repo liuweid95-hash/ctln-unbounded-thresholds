@@ -26,7 +26,7 @@
 \DeclareMathOperator{\ImPart}{Im}
 
 \title{Super-Logarithmic Parameter Thresholds for Non-Clique Stable Fixed Points in Combinatorial Threshold-Linear Networks}
-\author{Weida Liu\thanks{Guangzhou, China. Email: \texttt{liuweid95@gmail.com}. Companion Lean~4.33.1 repository (Release \texttt{v2.0.0}, branch \texttt{paper3-superlog} commit \texttt{f4855de}): \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds}; Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24619309}{\texttt{10.5281/zenodo.24619309}}.}}
+\author{Weida Liu\thanks{Guangzhou, China. Email: \texttt{liuweid95@gmail.com}. Companion Lean~4.33.1 repository (Release \texttt{v2.0.0}, branch \texttt{paper3-superlog} commit \texttt{f4855de}): \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds}; Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25080817}{\texttt{10.5281/zenodo.25080817}} (Concept DOI: \href{https://doi.org/10.5281/zenodo.24619309}{\texttt{10.5281/zenodo.24619309}}).}}
 \date{December 2026 (v1.3)}
 
 \begin{document}
@@ -46,7 +46,7 @@ so $q^*(n) = \Omega\bigl((\log n)^2\bigr)$. The construction replaces geometric 
 
 \section{Introduction}
 
-Combinatorial threshold-linear networks (CTLNs) \cite{CurtoGenesonsurvey,MorrisonDegeratuItskovCurto2024,ParmeleeAlvarezCurtoMorrison2022} are piecewise-linear recurrent neural network ODEs
+Combinatorial threshold-linear networks (CTLNs) \cite{CurtoGenesonsurvey,CurtoGenesonMorrison2024,MorrisonDegeratuItskovCurto2024,ParmeleeAlvarezCurtoMorrison2022} are piecewise-linear recurrent neural network ODEs
 \begin{equation}\label{eq:ctln}
 \frac{dx_i}{dt} = -x_i + \left[\sum_{j=1}^n W_{ij} x_j + \theta\right]_+, \qquad i = 1,\dots,n,
 \end{equation}
@@ -60,7 +60,7 @@ I_n - W = \varepsilon I_n + (1-\varepsilon) J_n + (\delta + \varepsilon) N, \qqu
 \]
 A non-clique graph ($N \neq 0$) admits a linearly stable full-support fixed point $x^* \in \R^n_{>0}$ iff $(I_n - W)x^* = \1_n$ and $I_n - W$ is \emph{positive-stable} (every eigenvalue has strictly positive real part). A CTLN is \emph{nondegenerate} if every nonempty principal submatrix $(I_n - W)_\rho$ and every uniform-input column-replacement matrix $(I_n - W)_\rho^{(i)}$ is nonsingular \cite{CurtoGenesonsurvey,Geneson2026}.
 
-Define $q^*(n)$ as the supremum of all $q > 1$ for which there exists a nondegenerate $n$-neuron non-clique CTLN at legal $(\varepsilon,\delta)$ with $\delta(1-\varepsilon)/\varepsilon = q$ possessing a linearly stable full-support fixed point (with $q^*(n) = 1$ if none exists). Following Geneson's disproof of the target-free clique conjecture \cite{Geneson2026} ($q^*(6) \ge 29/25$ and $q^*(n) \le n - 2$ for $n \ge 3$), our companion paper \cite{Liu2026v13} proved $\lim_{n\to\infty} q^*(n) = +\infty$. However, the multiscale cascade tower in \cite{Liu2026v13} relied on geometric scale separation $R^\ell$ ($R \ge 256$) and the divisibility factor $\lcm(1,\dots,k-1) = e^{k + o(k)}$, so the core neuron count grew exponentially in $k$ (reaching $n = 10{,}069{,}305$ at $q = 13/2$), structurally capping that family at $O(\log n)$. Following \cite{Liu2026v13}, He \cite{He2026} independently established a logarithmic lower bound $q^*(n) \ge \lfloor \log_{D_0} n \rfloor - 1 = \Omega(\log n)$ by deriving an explicit exponential bound on the appended clique size of the geometric core from \cite{Liu2026v13}, while noting that faster growth rates and the optimal growth order remain open.
+Define $q^*(n)$ as the supremum of all $q > 1$ for which there exists a nondegenerate $n$-neuron non-clique CTLN at legal $(\varepsilon,\delta)$ with $\delta(1-\varepsilon)/\varepsilon = q$ possessing a linearly stable full-support fixed point (with $q^*(n) = 1$ if none exists). Building on the stability results and quadratic sufficient bound $q > n^2 - n - 1$ of Curto, Geneson, and Morrison \cite{CurtoGenesonMorrison2024}, Geneson \cite{Geneson2026} disproved the target-free clique conjecture at $n = 6$ ($q^*(6) \ge 29/25$) and tightened the upper bound to $q^*(n) \le n - 2$ ($n \ge 3$), after which our companion paper \cite{Liu2026v13} proved $\lim_{n\to\infty} q^*(n) = +\infty$. However, the multiscale cascade tower in \cite{Liu2026v13} relied on geometric scale separation $R^\ell$ ($R \ge 256$) and the divisibility factor $\lcm(1,\dots,k-1) = e^{k + o(k)}$, so the core neuron count grew exponentially in $k$ (reaching $n = 10{,}069{,}305$ at $q = 13/2$), structurally capping that family at $O(\log n)$. Following \cite{Liu2026v13}, He \cite{He2026} independently established a logarithmic lower bound $q^*(n) \ge \lfloor \log_{D_0} n \rfloor - 1 = \Omega(\log n)$ by deriving an explicit exponential bound on the appended clique size of the geometric core from \cite{Liu2026v13}, while noting that faster growth rates and the optimal growth order remain open.
 
 This motivates the central quantitative question: \emph{What is the asymptotic order of growth of $q^*(n)$ as a function of $n$?} Overcoming the logarithmic barrier of geometrically scale-separated towers via a sub-exponential spectral construction, our main theorem establishes an explicit super-logarithmic lower bound valid for all $k \ge 3$.
 
@@ -702,7 +702,7 @@ Lean~4 Module & Verified Key Theorems (namespace \texttt{CTLN}) & Paper Statemen
 \end{table}
 
 \begin{remark}[Strict Verification Scope and Public Archive]\label{rem:scope}
-The Lean~4 formalization certifies (i) all eight finite globally nondegenerate witnesses $W_1$--$W_8$ and (ii) the four general core modules in Table~\ref{tab:lean_map} (note that \texttt{IVTBracketing.lean} replaces $\pi^2/4 \approx 2.467$ by the elementary rational antiderivative bound $29118575/11655261 < 5/2$, closing $6 - 2.5 = 3.5 > 0$ without measure theory or the Basel series, and bridges directly into \texttt{RealPartSpectral.lean}). End-to-end Lean formalization of the specific sub-exponential rounding instantiation (Lemmas~\ref{lem:target_bounds}--\ref{lem:rel_err}), the Voronoi and split-ladder resolvent bounds (Lemmas~\ref{lem:voronoi}--\ref{lem:finiteK}(2)--(3)), and Theorem~\ref{thm:superlog} as a single Lean statement is not claimed here and remains follow-up work. The full Lean~4.33.1 formalization (incorporating commit \texttt{f4855de} on branch \texttt{paper3-superlog}) is publicly hosted on GitHub at \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds} (Release \texttt{v2.0.0}; Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24619309}{\texttt{10.5281/zenodo.24619309}}), while preserving the original Paper~2 archival baseline at tag \texttt{v1.0.2}.
+The Lean~4 formalization certifies (i) all eight finite globally nondegenerate witnesses $W_1$--$W_8$ and (ii) the four general core modules in Table~\ref{tab:lean_map} (note that \texttt{IVTBracketing.lean} replaces $\pi^2/4 \approx 2.467$ by the elementary rational antiderivative bound $29118575/11655261 < 5/2$, closing $6 - 2.5 = 3.5 > 0$ without measure theory or the Basel series, and bridges directly into \texttt{RealPartSpectral.lean}). End-to-end Lean formalization of the specific sub-exponential rounding instantiation (Lemmas~\ref{lem:target_bounds}--\ref{lem:rel_err}), the Voronoi and split-ladder resolvent bounds (Lemmas~\ref{lem:voronoi}--\ref{lem:finiteK}(2)--(3)), and Theorem~\ref{thm:superlog} as a single Lean statement is not claimed here and remains follow-up work. The full Lean~4.33.1 formalization (incorporating commit \texttt{f4855de} on branch \texttt{paper3-superlog}) is publicly hosted on GitHub at \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds} (Release \texttt{v2.0.0}; Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25080817}{\texttt{10.5281/zenodo.25080817}}, Concept DOI \href{https://doi.org/10.5281/zenodo.24619309}{\texttt{10.5281/zenodo.24619309}}), while preserving the original Paper~2 archival baseline at tag \texttt{v1.0.2}.
 \end{remark}
 
 \section{Discussion, Heuristic Scaling Observations, and Open Questions}\label{sec:discussion}
@@ -735,6 +735,9 @@ W.~Liu, \emph{Unbounded parameter thresholds for non-clique stable fixed points 
 
 \bibitem{He2026}
 Z.~He, \emph{A logarithmic lower bound for the non-clique CTLN stability threshold}, Zenodo preprint, December 3, 2026, DOI: \href{https://doi.org/10.5281/zenodo.24798616}{10.5281/zenodo.24798616}.
+
+\bibitem{CurtoGenesonMorrison2024}
+C.~Curto, J.~Geneson, and K.~Morrison, \emph{Stable fixed points of combinatorial threshold-linear networks}, Advances in Applied Mathematics \textbf{154} (2024), 102652.
 
 \bibitem{MorrisonDegeratuItskovCurto2024}
 K.~Morrison, A.~Degeratu, V.~Itskov, and C.~Curto, \emph{Diversity of emergent dynamics in competitive threshold-linear networks}, SIAM Journal on Applied Dynamical Systems \textbf{23} (2024), no.~1, 855--884.
