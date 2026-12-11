@@ -1,10 +1,12 @@
 import CTLN
 
 /-!
-Axiom audit for all main theorems in `ctln-unbounded-thresholds` (Stage 1).
+Axiom audit for all main theorems in `ctln-unbounded-thresholds`
+(Stage 1 + Stage 2 / Paper 3 core modules and W1–W8 global nondegeneracy).
 Run via: `lake env lean scripts/check_axioms.lean`
 -/
 
+-- Stage 1: Core CTLN definitions, rational LDL^T Lyapunov criterion, and Quotient reduction
 #print axioms CTLN.legalParams_iff_ratio_gt_one
 #print axioms CTLN.positiveStable_charpoly_roots
 #print axioms CTLN.positiveStable_det_ne_zero
@@ -40,3 +42,34 @@ Run via: `lake env lean scripts/check_axioms.lean`
 #print axioms CTLN.Witness.W6_k4_q650.certified_blowup
 #print axioms CTLN.Witness.W6_k4_q650.exists_counterexample
 #print axioms CTLN.all_six_witnesses_certified
+
+-- Stage 2 / Paper 3: Fixed-q Nondegeneracy, OpennessBridge, W7–W8, and 4 General Core Modules
+#print axioms CTLN.fixed_q_nondegenerate_finite_exceptions
+#print axioms CTLN.exists_eps_nondegenerate_in_Ioo
+#print axioms CTLN.positiveStable_of_lyapunov_perturbation
+#print axioms CTLN.exists_globally_nondegenerate_blowup_of_lyapunov
+#print axioms CTLN.all_six_witnesses_globally_nondegenerate
+#print axioms CTLN.Witness.W7_k3_n407_q400.exists_globally_nondegenerate_counterexample
+#print axioms CTLN.Witness.W8_k4_n5886_q600.exists_globally_nondegenerate_counterexample
+
+#print axioms CTLN.logCothHalf_riemann_sum_le
+#print axioms CTLN.wilkinsonCond_le_subexp
+#print axioms CTLN.ivt_tight_root_bracketing
+#print axioms CTLN.perturbed_poly_eq_prod_roots
+#print axioms CTLN.perturbed_freq_hasUniformSpacing
+
+#print axioms CTLN.real_part_sum_le
+#print axioms CTLN.cascadeFactorPoly_hurwitz
+#print axioms CTLN.cascadeFactorPoly_root_real_part_bound
+#print axioms CTLN.cascadeFactorPoly_vertical_line_lower_bound
+
+#print axioms CTLN.smMatrix_inv_eq
+#print axioms CTLN.shermanMorrison_exact_cancellation
+#print axioms CTLN.reducedCloneMatrix_charpoly_eq
+#print axioms CTLN.det_sub_effectivePerturbedMatrix
+
+#print axioms CTLN.affineALevel_bounds
+#print axioms CTLN.affineBLevel_bounds
+#print axioms CTLN.bottomX_bounds
+#print axioms CTLN.cascadeSolution_solves_core_system
+#print axioms CTLN.cascadeSolution_strictly_positive

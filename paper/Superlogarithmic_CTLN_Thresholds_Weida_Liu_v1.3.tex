@@ -1,0 +1,783 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+
+\title{Super-Logarithmic Parameter Thresholds for Non-Clique Stable Fixed Points in Combinatorial Threshold-Linear Networks}
+\author{Weida Liu\thanks{Guangzhou, China. Email: \texttt{liuweid95@gmail.com}. Companion Lean~4.33.1 repository (Release \texttt{v2.0.0}, branch \texttt{paper3-superlog} commit \texttt{f4855de}): \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds}; Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24619309}{\texttt{10.5281/zenodo.24619309}}.}}
+\date{December 2026 (v1.3)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $q^*(n)$ denote the supremum of all inhibition ratios $q = \delta(1-\varepsilon)/\varepsilon > 1$ for which there exists a nondegenerate $n$-neuron non-clique combinatorial threshold-linear network (CTLN) admitting a linearly stable full-support fixed point. Geneson (2026) established $q^*(6) \ge 29/25$ and the linear upper bound $q^*(n) \le n - 2$ ($n \ge 3$), while our companion work (Liu, arXiv:2612.00072, 2026) proved $\lim_{n\to\infty} q^*(n) = +\infty$ via a geometrically scale-separated cascade tower whose exponential core size $S(k) = e^{\Theta(k)}$ structurally capped that architecture at $O(\log n)$. Subsequently, He (Zenodo, December 2026) quantified the appended clique size of that core to obtain the logarithmic lower bound $q^*(n) = \Omega(\log n)$, leaving faster growth rates and the optimal growth order open.
+
+In this paper, we break through the logarithmic barrier via a new sub-exponential spectral construction and establish an explicit \emph{super-logarithmic} quantitative lower bound on $q^*(n)$: for every integer $n \ge \lceil e^{44\sqrt{3}}\rceil$,
+\[
+q^*(n) \ge \left\lfloor \left(\frac{\ln n}{44}\right)^2 \right\rfloor,
+\qquad
+\liminf_{n \to \infty} \frac{q^*(n)}{(\ln n)^2} \ge \frac{1}{(25 + \pi^2/4)^2} > \frac{1}{755},
+\]
+so $q^*(n) = \Omega\bigl((\log n)^2\bigr)$. The construction replaces geometric frequency separation and the exponential factor $\lcm(1,\dots,k-1)$ with a sub-exponential target spectrum $u_j = L(k)^2 e^{4\sqrt{j}}$ whose scale-invariant bottom parameter is tuned to the exact integer $W_0 = 4$. The proof combines IVT tight root bracketing against the Wilkinson condition factor, a real-part spectral identity yielding a uniform $1/6$ vertical-line lower bound, a Voronoi target-node vertical-line product estimate, an exact Sherman--Morrison rank-one cancellation, and a split-ladder resolvent bound. Second, we prove elementary trace ceilings constraining both general non-edge density (in the $\varepsilon \to 0^+$ limit), functional non-edge digraphs (at all finite legal parameters), and weighted single-clone-block quotient matrices, while leaving the optimal growth rate of general single-clone-block architectures open. Third, we report compact exact-rational lower-bound records (including $q^*(14) \ge 207/100$, $q^*(407) \ge 4$, and $q^*(5{,}886) \ge 6$, illustrating markedly improved size--threshold trade-offs relative to earlier $q = 4.5$ and $q = 6.5$ witnesses) and provide a companion Lean~4.33.1 + Mathlib formalization certifying all eight global nondegenerate witnesses $W_1$--$W_8$ together with four general algebraic and analytic core lemmas of the main proof.
+\end{abstract}
+
+\section{Introduction}
+
+Combinatorial threshold-linear networks (CTLNs) \cite{CurtoGenesonsurvey,MorrisonDegeratuItskovCurto2024,ParmeleeAlvarezCurtoMorrison2022} are piecewise-linear recurrent neural network ODEs
+\begin{equation}\label{eq:ctln}
+\frac{dx_i}{dt} = -x_i + \left[\sum_{j=1}^n W_{ij} x_j + \theta\right]_+, \qquad i = 1,\dots,n,
+\end{equation}
+with $\theta > 0$ (normalized to $\theta = 1$ by scaling) and connectivity matrix $W = W(G,\varepsilon,\delta)$ determined by a loopless directed graph $G = ([n], E)$ via $W_{ii} = 0$, $W_{ij} = -1 + \varepsilon$ if $j \to i$ in $G$, and $W_{ij} = -1 - \delta$ if $j \not\to i$ ($i \neq j$). Legal parameters satisfy $\varepsilon, \delta > 0$ and $\varepsilon < \delta/(\delta+1)$, equivalently
+\[
+q := \frac{\delta(1-\varepsilon)}{\varepsilon} > 1.
+\]
+Writing $N \in \{0,1\}^{n\times n}$ for the \emph{non-edge matrix} of $G$ ($N_{ii} = 0$, $N_{ij} = 1$ iff $j \not\to i$ and $i \neq j$), we have
+\[
+I_n - W = \varepsilon I_n + (1-\varepsilon) J_n + (\delta + \varepsilon) N, \qquad J_n := \1_n \1_n^T.
+\]
+A non-clique graph ($N \neq 0$) admits a linearly stable full-support fixed point $x^* \in \R^n_{>0}$ iff $(I_n - W)x^* = \1_n$ and $I_n - W$ is \emph{positive-stable} (every eigenvalue has strictly positive real part). A CTLN is \emph{nondegenerate} if every nonempty principal submatrix $(I_n - W)_\rho$ and every uniform-input column-replacement matrix $(I_n - W)_\rho^{(i)}$ is nonsingular \cite{CurtoGenesonsurvey,Geneson2026}.
+
+Define $q^*(n)$ as the supremum of all $q > 1$ for which there exists a nondegenerate $n$-neuron non-clique CTLN at legal $(\varepsilon,\delta)$ with $\delta(1-\varepsilon)/\varepsilon = q$ possessing a linearly stable full-support fixed point (with $q^*(n) = 1$ if none exists). Following Geneson's disproof of the target-free clique conjecture \cite{Geneson2026} ($q^*(6) \ge 29/25$ and $q^*(n) \le n - 2$ for $n \ge 3$), our companion paper \cite{Liu2026v13} proved $\lim_{n\to\infty} q^*(n) = +\infty$. However, the multiscale cascade tower in \cite{Liu2026v13} relied on geometric scale separation $R^\ell$ ($R \ge 256$) and the divisibility factor $\lcm(1,\dots,k-1) = e^{k + o(k)}$, so the core neuron count grew exponentially in $k$ (reaching $n = 10{,}069{,}305$ at $q = 13/2$), structurally capping that family at $O(\log n)$. Following \cite{Liu2026v13}, He \cite{He2026} independently established a logarithmic lower bound $q^*(n) \ge \lfloor \log_{D_0} n \rfloor - 1 = \Omega(\log n)$ by deriving an explicit exponential bound on the appended clique size of the geometric core from \cite{Liu2026v13}, while noting that faster growth rates and the optimal growth order remain open.
+
+This motivates the central quantitative question: \emph{What is the asymptotic order of growth of $q^*(n)$ as a function of $n$?} Overcoming the logarithmic barrier of geometrically scale-separated towers via a sub-exponential spectral construction, our main theorem establishes an explicit super-logarithmic lower bound valid for all $k \ge 3$.
+
+\begin{theorem}[Super-Logarithmic Lower Bound]\label{thm:superlog}
+For every integer $k \ge 3$, there exists an explicit $(3k+1)$-class non-clique blow-up CTLN with total neuron count $N_0(k) \le e^{44\sqrt{k}}$ such that for every integer $n \ge N_0(k)$, $q^*(n) \ge k$. Consequently, for every integer $n \ge \lceil e^{44\sqrt{3}} \rceil$,
+\begin{equation}\label{eq:main_explicit}
+q^*(n) \ge \left\lfloor \left(\frac{\ln n}{44}\right)^2 \right\rfloor,
+\qquad
+\text{and asymptotically}
+\qquad
+\liminf_{n \to \infty} \frac{q^*(n)}{(\ln n)^2} \ge \frac{1}{(25 + \pi^2/4)^2} > \frac{1}{755}.
+\end{equation}
+In particular, $q^*(n) = \Omega\bigl((\log n)^2\bigr)$.
+\end{theorem}
+
+Alongside this lower bound, we record two elementary trace ceilings that constrain dense non-edge graphs, functional non-edge digraphs, and weighted single-clone-block quotient matrices.
+
+\begin{theorem}[Elementary Trace Ceilings]\label{thm:obstructions}
+Let $G$ be a non-clique directed graph on $n \ge 3$ vertices with non-edge matrix $N \neq 0$ and $m_{\mathrm{non}} := \sum_{i,j} N_{ij}$ directed non-edges.
+\begin{enumerate}
+\item[(a)] \textbf{Non-edge density ceiling ($\varepsilon \to 0^+$ limit) and functional-digraph exclusion:}
+  \begin{enumerate}
+  \item[(i)] Let $B := P_{\1^\perp} N P_{\1^\perp}|_{\1^\perp}$ be the projection of $N$ onto $\1^\perp$. If $I_{n-1} + (q+1) B$ is positive-stable for some $q > 0$, then
+  \[
+  q + 1 < \frac{n(n-1)}{m_{\mathrm{non}}}.
+  \]
+  In particular, under this limit-stability hypothesis, any family with $m_{\mathrm{non}} = \Omega(n^2)$ satisfies $q = O(1)$.
+  \item[(ii)] Suppose $G$ has no universal clique vertex (no vertex $j$ with both row $j$ and column $j$ of $N$ identically zero) and $m_{\mathrm{non}} = n$. Then for \emph{every} legal parameter pair $(\varepsilon,\delta)$ with $q = \delta(1-\varepsilon)/\varepsilon > 1$, the matrix $I_n - W(G,\varepsilon,\delta)$ cannot simultaneously admit a strictly positive full-support fixed point $x^* \in \R^n_{>0}$ and be positive-stable.
+  \end{enumerate}
+\item[(b)] \textbf{Quotient trace ceiling:} For any $m$-class core $(N_0, w)$ with positive weights $w \in \R^m_{>0}$ augmented by a zero-column clone block with \emph{nonzero} missing-edge indicator $r \in \{0,1\}^m \setminus \{0\}$, the effective matrix $M_{\mathrm{eff}} := (N_0 - \1_m r^T) D_w$ has trace $\tr(M_{\mathrm{eff}}) = -\sum_{j : r_j = 1} w_j < 0$. Hence positive-stability of $I_m + (q+1)M_{\mathrm{eff}}$ requires
+\[
+q + 1 < \frac{m}{\sum_{j : r_j = 1} w_j}.
+\]
+\end{enumerate}
+\end{theorem}
+
+Finally, we report substantially tighter concrete lower bounds on $q^*(n)$ for small and medium $n$ (including $q^*(14) \ge 207/100$, $q^*(407) \ge 4$, and $q^*(5{,}886) \ge 6$), and summarize the companion Lean~4.33.1 formalization certifying all eight global nondegenerate witnesses $W_1$--$W_8$ plus four general algebraic and analytic core lemmas of Theorem~\ref{thm:superlog}. For reader convenience, Table~\ref{tab:notation} summarizes the main symbols used throughout Sections~\ref{sec:const}--\ref{sec:positivity}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of recurring notation in the proof of Theorem~\ref{thm:superlog}.}
+\label{tab:notation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l @{\hspace{10pt}} l l@{}}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$k, c$ & Cascade order $k \ge 3$, $c = k+1$ & $u_j, \omega_j$ & Target roots/frequencies ($\omega_j = \sqrt{u_j}$) \\
+$L(k), h$ & Scale $e^{3\sqrt{k}}$, log-gap $h = 2/\sqrt{k}$ & $\tilde{u}_j, \tilde{\omega}_j$ & Perturbed roots of $Q_k^{\mathrm{act}}$ ($\tilde{\omega}_j = \sqrt{\tilde{u}_j}$) \\
+$s_j, \tilde{s}_j$ & Log-roots $\ln u_j$, $\ln \tilde{u}_j$ & $\tilde{\Delta}$ & Min spacing of $\tilde{\omega}_1,\dots,\tilde{\omega}_k$ \\
+$M, W_\ell$ & Rounded core weights ($W_0 = 4$) & $t(\lambda)$ & Hub resolvent variable $1 - u_0(\lambda)$ \\
+$S(k), K(k)$ & Core sum $\sum w_i$, clone threshold & $\tau$ & Homotopy parameter in $[0, (K(k)+S)^{-1}]$ \\
+$N_0(k)$ & Total threshold $S(k) + K(k)$ & $\mathcal{L}, a, r$ & Line $\{-a + iy\}$, $a = (k+1)^{-1}$, $r = |\lambda|$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explicit Sub-Exponential Construction, General-Weight Interface, and Exact-\texorpdfstring{$W_0$}{W0} Tuning}\label{sec:const}
+
+We reuse the $(3k+1)$-class CTLN cascade topology $(N_{\mathrm{core}}, w_{\mathrm{core}})$ plus zero-column clone class of weight $K \ge 1$ from \cite[Section~3]{Liu2026v13}, but replace the exponential weight schedule and $\lcm(1,\dots,k-1)$ factor by a sub-exponential target spectrum whose scale-invariant bottom parameter $W_0$ is pinned to an exact integer. Because \cite[Proposition~3.1 and Lemma~2.3]{Liu2026v13} were stated there for geometric weights and existential $K_0$, we first state and prove the self-contained general-weight algebraic factorization and fixed-finite-$K$ bridge needed here.
+
+\subsection{Core Topology, General-Weight Spectrum, and Fixed-\texorpdfstring{$K$}{K} Bridge}
+For any integer $k \ge 3$ and positive integer parameters $M \ge 1$, $W_0 \ge 1$, and $W_1,\dots,W_{k-2} \ge 1$ satisfying $\ell \mid W_{\ell-1}$ for every $\ell \in \{2,\dots,k-1\}$, the $3k$-class core $(N_{\mathrm{core}}, w_{\mathrm{core}})$ on indices $\{0,1,\dots,3k-1\}$ has weights
+\[
+w_0 = 1,\quad w_1 = M,\quad w_2 = 1,\quad w_3 = (kM-1)W_0,\quad w_4 = W_0,\quad w_5 = 1,
+\]
+and at each higher level $\ell = 2,\dots,k-1$ (indices $A_\ell = 3\ell$, $B_\ell = 3\ell+1$, $P_\ell = 3\ell+2$):
+\[
+w_{A_\ell} = W_{\ell-1},\qquad w_{B_\ell} = 1,\qquad w_{P_\ell} = \frac{k-\ell}{\ell} W_{\ell-1} \in \Z_{\ge 1}.
+\]
+The nonzero entries of $N_{\mathrm{core}}$ are $N_{1,2} = N_{2,0} = N_{3,5} = N_{4,1} = N_{4,5} = N_{5,0} = N_{5,1} = 1$; $N_{A_\ell, B_\ell} = N_{B_\ell, P_{\ell-1}} = N_{B_\ell, A_{\ell-1}} = N_{P_\ell, 2} = 1$ for $\ell = 2,\dots,k-1$ (with $P_1 := 3, A_1 := 4$); and $N_{0, A_{k-1}} = N_{0, P_{k-1}} = 1$. Appending the zero-column clone class (index $3k$, weight $K \ge 1$, single nonzero entry $(N_0)_{3k,0} = 1$) gives total neuron count $n = S(k) + K$, where $S(k) := \sum_{i=0}^{3k-1} w_i$.
+
+Set $W'_0 := M W_0$, $A_0 := 1$, $A_j := \prod_{r=k-1-j}^{k-2} W_r$ ($1 \le j \le k-2$), and $A_{k-1} := W'_0 \prod_{r=1}^{k-2} W_r$. Define
+\begin{equation}\label{eq:etilde_def}
+\tilde{e}_0 := 1, \qquad
+\tilde{e}_j := \frac{k}{k-j} A_j \quad (1 \le j \le k-1), \qquad
+\tilde{e}_k := M \tilde{e}_{k-1} = k M A_{k-1}.
+\end{equation}
+
+\begin{proposition}[General-Weight Effective Characteristic Polynomial]\label{prop:gen_charpoly}
+For every integer $k \ge 3$ and arbitrary positive parameters $M, W_0, W_1,\dots,W_{k-2}$ with $\ell \mid W_{\ell-1}$ ($2 \le \ell \le k-1$), the effective matrix $M_{\mathrm{eff}} := (N_{\mathrm{core}} - \1_{3k} e_0^T) D_{w_{\mathrm{core}}}$ satisfies
+\begin{equation}\label{eq:Pk_def}
+\det(\lambda I_{3k} - M_{\mathrm{eff}}) = \lambda^k P_k(\lambda),
+\qquad
+P_k(\lambda) = E_k^{\mathrm{act}}(\lambda) + \frac{1}{2k} (E_k^{\mathrm{act}})'(\lambda),
+\end{equation}
+where $E_k^{\mathrm{act}}(\lambda) := \lambda^{2k} + \sum_{j=1}^{k-1} \tilde{e}_j \lambda^{2k-2j} + \tilde{e}_k$ with coefficients \eqref{eq:etilde_def}.
+\end{proposition}
+
+\begin{proof}
+Partition $\lambda I_{3k} - M_{\mathrm{eff}}$ by isolating hub index $0$ from the remaining $3k-1$ indices $J := \{1,\dots,3k-1\}$:
+\[
+\lambda I_{3k} - M_{\mathrm{eff}} =
+\begin{pmatrix}
+\lambda + 1 & -r_0^T \\
+b_J & \lambda I_{3k-1} - N_{JJ} D_{w_J}
+\end{pmatrix},
+\]
+where $r_0^T v = w_{A_{k-1}} v_{A_{k-1}} + w_{P_{k-1}} v_{P_{k-1}}$ and $b_J := -(M_{\mathrm{eff}})_{J,0} = \1_{3k-1} - (N_{\mathrm{core}})_{J,0}$ (since $w_0 = 1$), so that $(b_J)_2 = (b_J)_5 = 0$ and $(b_J)_i = 1$ for all $i \in J \setminus \{2, 5\}$. The submatrix $N_{JJ} D_{w_J}$ is strictly acyclic (upper-triangular after ordering classes along the directed paths $P_\ell \to 2$, $1 \to 2$, $5 \to 1$, $4 \to \{1,5\}$, $3 \to 5$, $B_2 \to \{3,4\}$, and $A_\ell \to B_\ell \to \{A_{\ell-1}, P_{\ell-1}\}$), so $\det(\lambda I_{3k-1} - N_{JJ} D_{w_J}) = \lambda^{3k-1}$. For $\lambda \neq 0$, the Schur complement yields
+\[
+\det(\lambda I_{3k} - M_{\mathrm{eff}}) = \lambda^{3k-1}\bigl(\lambda + 1 + r_0^T (\lambda I_{3k-1} - N_{JJ} D_{w_J})^{-1} b_J\bigr).
+\]
+Let $v := (\lambda I_{3k-1} - N_{JJ} D_{w_J})^{-1} b_J$, and set $\beta_1(\lambda) := w_3 v_3 + w_4 v_4$ and $\beta_\ell(\lambda) := w_{A_\ell} v_{A_\ell} + w_{P_\ell} v_{P_\ell}$ for $2 \le \ell \le k-1$. Solving $(\lambda I_{3k-1} - N_{JJ} D_{w_J}) v = b_J$ in reverse topological order directly gives:
+\begin{align*}
+v_2 &= 0, \qquad v_1 = v_{P_\ell} = \frac{1}{\lambda} \quad (\ell \ge 2), \qquad v_5 = \frac{M}{\lambda^2}, \\
+v_3 &= \frac{1}{\lambda} + \frac{M}{\lambda^3}, \qquad v_4 = v_3 + \frac{M}{\lambda^2},
+\end{align*}
+whence
+\[
+\beta_1(\lambda) = (kM-1)W_0 v_3 + W_0 v_4 = W_0\bigl(kM v_3 + (v_4 - v_3)\bigr) = W'_0\!\left(\frac{k}{\lambda} + \frac{1}{\lambda^2} + \frac{kM}{\lambda^3}\right).
+\]
+At each level $\ell \in \{2,\dots,k-1\}$, rows $B_\ell$ and $A_\ell$ give $\lambda v_{B_\ell} - \beta_{\ell-1}(\lambda) = 1$ and $\lambda v_{A_\ell} - v_{B_\ell} = 1$, so $v_{A_\ell} = \frac{1}{\lambda} + \frac{1 + \beta_{\ell-1}(\lambda)}{\lambda^2}$ and
+\[
+\beta_\ell(\lambda) = W_{\ell-1}\!\left(\frac{1}{\lambda} + \frac{1 + \beta_{\ell-1}(\lambda)}{\lambda^2} + \frac{k-\ell}{\ell}\cdot\frac{1}{\lambda}\right)
+= \frac{W_{\ell-1}}{\lambda^2}\!\left(\beta_{\ell-1}(\lambda) + 1 + \frac{k}{\ell}\lambda\right).
+\]
+Unrolling from $\ell = 1$ to $\ell = k-1$ (setting $j := k - m \in \{1,\dots,k-2\}$ for each level $m \in \{2,\dots,k-1\}$, where $\prod_{r=m-1}^{k-2} W_r = A_j$ and $\tilde{e}_j = \frac{k}{k-j}A_j$) gives
+\begin{align*}
+\beta_{k-1}(\lambda)
+&= \sum_{j=1}^{k-2} \frac{A_j}{\lambda^{2j}}\!\left(1 + \frac{k}{k-j}\lambda\right) + \frac{A_{k-1}}{W'_0 \lambda^{2k-4}}\beta_1(\lambda) \\
+&= \sum_{j=1}^{k-2}\!\left(\frac{\tilde{e}_j}{\lambda^{2j-1}} + \frac{k-j}{k}\frac{\tilde{e}_j}{\lambda^{2j}}\right) + \frac{\tilde{e}_{k-1}}{\lambda^{2k-3}} + \frac{\tilde{e}_{k-1}}{k\lambda^{2k-2}} + \frac{\tilde{e}_k}{\lambda^{2k-1}}.
+\end{align*}
+Multiplying $\lambda + 1 + \beta_{k-1}(\lambda)$ by $\lambda^{2k-1}$ yields
+\[
+\lambda^{2k-1}\bigl(\lambda + 1 + \beta_{k-1}(\lambda)\bigr)
+= \lambda^{2k} + \sum_{j=1}^{k-1} \tilde{e}_j \lambda^{2k-2j} + \tilde{e}_k + \frac{1}{2k}\!\left(2k\lambda^{2k-1} + \sum_{j=1}^{k-1}(2k-2j)\tilde{e}_j \lambda^{2k-2j-1}\right)
+= P_k(\lambda).
+\]
+Since $\lambda^{3k-1} = \lambda^k \cdot \lambda^{2k-1}$, we obtain $\det(\lambda I_{3k} - M_{\mathrm{eff}}) = \lambda^k P_k(\lambda)$ as polynomials in $\lambda$.
+\end{proof}
+
+\begin{lemma}[Fixed Finite-$K$ Small-$\varepsilon$ Bridge]\label{lem:fixedK_bridge}
+Let $(N_{\mathrm{core}}, w_{\mathrm{core}})$ be any $m$-class non-clique core ($N_{\mathrm{core}} \neq 0$, $w_{\mathrm{core}} \in \Z^m_{\ge 1}$ with $w_0 = 1$) augmented by a zero-column clone class of fixed integer weight $K \ge 1$ with single missing-edge entry $(N_0)_{m,0} = 1$, weight vector $\tilde{w} := (w_{\mathrm{core}}, K)^T$, and total neuron count $n := \sum_{i=0}^{m-1} w_i + K$. Fix rational $q > 1$ and set $c := q + 1$. Define $v_{\tilde{w}} := (\sqrt{w_0},\dots,\sqrt{w_{m-1}},\sqrt{K})^T$, $u := v_{\tilde{w}} / \|v_{\tilde{w}}\|$, $A_K(0) := I_{m+1} + c D_{\tilde{w}}^{1/2} N_0 D_{\tilde{w}}^{1/2}$, and the linear isomorphism $L_K : \R^m \to u^\perp$ given by $L_K x := (x, -K^{-1/2}\sqrt{w_{\mathrm{core}}}^T x)^T$. Suppose:
+\begin{enumerate}
+\item[(a)] The reduced clone matrix $C_K := (L_K^T L_K)^{-1} L_K^T A_K(0) L_K$ (similar to the orthogonal compression $Q^T A_K(0) Q$ onto $u^\perp = (\sqrt{w_0},\dots,\sqrt{w_{m-1}},\sqrt{K})^\perp$ for any orthonormal basis $Q \in \R^{(m+1)\times m}$ of $u^\perp$, as in \cite[Lemma~2.3]{Liu2026v13}) is positive-stable; and
+\item[(b)] The core linear system $(I_m + c N_{\mathrm{core}} D_{w_{\mathrm{core}}}) v = \1_m$ has a unique solution $v \in \R^m_{>0}$ satisfying $1 - c v_0 > 0$.
+\end{enumerate}
+Then there exists a legal parameter pair $(\varepsilon,\delta) \in \Q_{>0}^2$ with $\delta(1-\varepsilon)/\varepsilon = q$ such that the $n$-neuron weighted clique blow-up CTLN $G(N_0, \tilde{w})$ is globally nondegenerate and admits a linearly stable full-support fixed point. In particular, $q^*(n) \ge q$.
+\end{lemma}
+
+\begin{proof}
+Along the fixed-$q$ curve $\delta(\varepsilon) = q\varepsilon/(1-\varepsilon)$ ($\varepsilon \in (0, 1)$), set $\alpha(\varepsilon) := (\delta(\varepsilon) + \varepsilon)/\varepsilon = (c - \varepsilon)/(1-\varepsilon) \to c$ as $\varepsilon \to 0^+$. Conjugating the $(m+1) \times (m+1)$ quotient matrix $M_{\mathrm{quot}}(\varepsilon) := \varepsilon I_{m+1} + (1-\varepsilon)\1_{m+1}\tilde{w}^T + (\delta(\varepsilon)+\varepsilon)N_0 D_{\tilde{w}}$ by the diagonal similarity $D_{\tilde{w}}^{1/2}$ yields
+\[
+H(\varepsilon) := D_{\tilde{w}}^{1/2} M_{\mathrm{quot}}(\varepsilon) D_{\tilde{w}}^{-1/2} = (1-\varepsilon) v_{\tilde{w}} v_{\tilde{w}}^T + \varepsilon A_K(\varepsilon),
+\]
+where $A_K(\varepsilon) := I_{m+1} + \alpha(\varepsilon) D_{\tilde{w}}^{1/2} N_0 D_{\tilde{w}}^{1/2}$ and $\|v_{\tilde{w}}\|^2 = n$. Choosing any orthonormal basis $Q \in \R^{(m+1)\times m}$ of $u^\perp = (\sqrt{w_0},\dots,\sqrt{w_{m-1}},\sqrt{K})^\perp$ and setting $U := [u, Q]$, the orthogonal similarity $U^T H(\varepsilon) U$ (exactly as in \cite[Lemma~2.3]{Liu2026v13}) has one simple eigenvalue $\lambda_0(\varepsilon) = n + O(\varepsilon) > 0$ along $u$ and $m$ eigenvalues $\lambda_1(\varepsilon),\dots,\lambda_m(\varepsilon)$ whose rescaled multiset $\{\lambda_j(\varepsilon)/\varepsilon\}$ converges as $\varepsilon \to 0^+$ to the spectrum of the orthogonal compression $Q^T A_K(0) Q$. Because the columns of $L_K$ form a basis of $u^\perp$, $Q^T A_K(0) Q$ is similar to $C_K = (L_K^T L_K)^{-1} L_K^T A_K(0) L_K$. Since $C_K$ is positive-stable, $M_{\mathrm{quot}}(\varepsilon)$ is positive-stable for all $\varepsilon \in (0, \varepsilon_1)$.
+
+For full-support positivity, note that $M_{\mathrm{quot}}(\varepsilon) y = \1_{m+1}$ reduces via $\sigma := \tilde{w}^T y$ to
+\[
+\bigl(\varepsilon I_{m+1} + (\delta(\varepsilon) + \varepsilon) N_0 D_{\tilde{w}}\bigr) y = \bigl(1 - (1-\varepsilon)\sigma\bigr) \1_{m+1}.
+\]
+Because column $m$ of $N_0$ is zero, $(N_0)_{m,0} = 1$, and $w_0 = 1$, the unique solution $v(\varepsilon) := (I_{m+1} + \alpha(\varepsilon) N_0 D_{\tilde{w}})^{-1} \1_{m+1}$ satisfies $v(\varepsilon)_i \to v_i > 0$ ($0 \le i < m$) and $v(\varepsilon)_m = 1 - \alpha(\varepsilon) w_0 v(\varepsilon)_0 = 1 - \alpha(\varepsilon) v(\varepsilon)_0 \to 1 - c v_0 > 0$ by hypothesis (b) and continuity of matrix inversion. Hence $v(\varepsilon) \in \R^{m+1}_{>0}$ for all $\varepsilon \in (0, \varepsilon_2)$, and rescaling $y(\varepsilon) := \frac{v(\varepsilon)}{\varepsilon + (1-\varepsilon)\tilde{w}^T v(\varepsilon)} \in \R^{m+1}_{>0}$ solves $M_{\mathrm{quot}}(\varepsilon) y(\varepsilon) = \1_{m+1}$.
+
+Setting $\varepsilon_0 := \min(\varepsilon_1, \varepsilon_2, 1) > 0$, every $\varepsilon \in (0, \varepsilon_0)$ yields a positive-stable, full-support positive quotient matrix $M_{\mathrm{quot}}(\varepsilon)$, which lifts to the $n$-neuron blow-up matrix $I_n - W(G(N_0,\tilde{w}),\varepsilon,\delta(\varepsilon))$ by the exact blow-up reduction \cite[Lemma~2.2]{Liu2026v13}. Finally, by the fixed-$q$ nondegeneracy lemma \cite[Lemma~2.1]{Liu2026v13}, only finitely many $\varepsilon \in \Q \cap (0, \varepsilon_0)$ can produce a degenerate blow-up matrix; choosing any remaining rational $\varepsilon \in (0, \varepsilon_0)$ completes the proof.
+\end{proof}
+
+\subsection{Fixed Constants, Exact-\texorpdfstring{$W_0$}{W0} Tuning, and \texorpdfstring{$\lcm$}{lcm}-Free Rounding}
+Fix for every integer $k \ge k_0 := 3$:
+\begin{equation}\label{eq:fixed_const}
+C := 4, \qquad \Lambda := 3, \qquad W_0 := 4, \qquad q(k) := k, \qquad c := k + 1, \qquad L(k) := e^{3\sqrt{k}}.
+\end{equation}
+For $j = 2,\dots,k$, define $u_j := L(k)^2 e^{4\sqrt{j}}$, and set the convergent tail sums
+\[
+A_1 := \sum_{j=2}^k e^{-4\sqrt{j}}, \qquad A_2 := \sum_{j=2}^k e^{-8\sqrt{j}}.
+\]
+Since $A_1^2 - A_2 = 2\sum_{2 \le i < j \le k} e^{-4(\sqrt{i}+\sqrt{j})} > 0$, we have $12 A_1^2 - 4 A_2 > 8 A_1^2 > 0$, so the quadratic equation $(x + A_1)^2 = 4(2 A_1 x + A_1^2 - A_2)$ has two real roots $3 A_1 \pm \sqrt{12 A_1^2 - 4 A_2}$. We explicitly select the larger positive root
+\begin{equation}\label{eq:xk}
+x_k := 3 A_1 + \sqrt{12 A_1^2 - 4 A_2} > 0.
+\end{equation}
+Set $u_1 := L(k)^2 / x_k$ and $\omega_j := \sqrt{u_j}$ ($1 \le j \le k$). Let $e_j := e_j(u_1,\dots,u_k)$ ($0 \le j \le k$) be the elementary symmetric polynomials of $u_1,\dots,u_k$, so that
+\[
+Q_k^{\mathrm{tgt}}(u) := \prod_{j=1}^k (u - u_j) = \sum_{s=0}^k (-1)^{k-s} e_{k-s} u^s.
+\]
+Define the real target parameters inverting \eqref{eq:etilde_def}:
+\[
+M^{\mathrm{tgt}} := \frac{e_k}{e_{k-1}} = \frac{L(k)^2}{x_k + A_1},
+\qquad
+W_0^{\mathrm{tgt}} := \frac{1}{2}\frac{e_{k-1}^2}{e_k e_{k-2}} = \frac{(x_k + A_1)^2}{2 A_1 x_k + A_1^2 - A_2} \equiv 4,
+\]
+and for each level $\ell \in \{2,\dots,k-1\}$,
+\[
+W_{\ell-1}^{\mathrm{tgt}} := \frac{\ell}{\ell+1}\frac{e_{k-\ell}}{e_{k-\ell-1}}.
+\]
+Observe that $W_0^{\mathrm{tgt}}$ is invariant under global rescaling $L(k)$ (which would otherwise leave an unremovable $O(1)$ rounding error); the quadratic choice \eqref{eq:xk} pins $W_0^{\mathrm{tgt}} \equiv 4$ identically for all $k \ge 3$. We now round directly to integers without any $\lcm(1,\dots,k-1)$ factor:
+\begin{equation}\label{eq:rounding}
+W_0 := 4, \qquad
+M := \left\lfloor M^{\mathrm{tgt}} + \tfrac{1}{2} \right\rfloor, \qquad
+W_{\ell-1} := \ell \cdot \left\lfloor \frac{W_{\ell-1}^{\mathrm{tgt}}}{\ell} + \tfrac{1}{2} \right\rfloor \quad (\ell = 2,\dots,k-1).
+\end{equation}
+Then $\ell \mid W_{\ell-1}$ holds by construction for every $\ell = 2,\dots,k-1$. Finally, define the explicit clone threshold
+\begin{equation}\label{eq:Kk_def}
+K(k) := \left\lceil 400\, k^4 S(k)^2 \Psi_k \right\rceil + 1,
+\qquad
+\Psi_k := 8(k+1)\bigl(1 + 4\sqrt{k}\bigr)^2 \exp\!\left(\!\left(5 + \frac{\pi^2}{4}\right)\!\sqrt{k}\right).
+\end{equation}
+
+\section{Complete Perturbation, Spectral, and Finite-\texorpdfstring{$K$}{K} Stability Chain}
+
+All inequalities in this section hold uniformly for every integer $k \ge 3$ with explicit constants.
+
+\begin{lemma}[Uniform Target Bounds and Strict Monotonicity]\label{lem:target_bounds}
+For every integer $k \ge 3$:
+\begin{enumerate}
+\item $u_2 / u_1 = e^{4\sqrt{2}} x_k > 5.82 > e^{1.76}$, $25\, L(k)^2 < M^{\mathrm{tgt}} < 42\, L(k)^2$, and $u_1 > 30\, L(k)^2$.
+\item For every $\ell \in \{2,\dots,k-1\}$,
+\[
+W_{\ell-1}^{\mathrm{tgt}} \ge \frac{\ell}{(\ell+1)k} L(k)^2 e^{4\sqrt{\ell+1}} > \frac{1000\,\ell}{(\ell+1)k} L(k)^2.
+\]
+\item For every $\ell \in \{2,\dots,k-2\}$ (vacuous when $k = 3$), $W_\ell^{\mathrm{tgt}} / W_{\ell-1}^{\mathrm{tgt}} > 1 + \frac{1}{k}$, and for all $k \ge 3$, $W_1^{\mathrm{tgt}} > 8 M^{\mathrm{tgt}}$.
+\item Every rounded integer weight is at least $1$ (so $w_{P_\ell} \in \Z_{\ge 1}$), $M \le 45\, L(k)^2$, $W_{\ell-1} \le 2 k L(k)^2 e^{4\sqrt{k}}$ ($2 \le \ell \le k-1$), and
+\[
+S(k) = 3 + M + k M W_0 + \sum_{\ell=2}^{k-1}\left(1 + \frac{k}{\ell} W_{\ell-1}\right) \le 3 k^3 L(k)^2 e^{4\sqrt{k}} = 3 k^3 e^{10\sqrt{k}}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $A_1 \ge e^{-4\sqrt{2}} > 0.003493$ and $A_2 < A_1^2$, \eqref{eq:xk} gives $x_k > (3 + \sqrt{8})A_1 > 5.828\, e^{-4\sqrt{2}}$, so $u_2/u_1 = e^{4\sqrt{2}} x_k > 5.82 > e^{1.76}$ and $x_k + A_1 > (4 + \sqrt{8})e^{-4\sqrt{2}} > 0.023855 > 1/42$, giving $M^{\mathrm{tgt}} = L(k)^2/(x_k + A_1) < 42\, L(k)^2$. For the upper bound on $A_1$, since $t \mapsto e^{-4\sqrt{t}}$ is strictly decreasing on $(0,\infty)$ and $\int_a^\infty e^{-4\sqrt{t}}\,dt = (\frac{\sqrt{a}}{2} + \frac{1}{8})e^{-4\sqrt{a}}$ (via $s = 4\sqrt{t}$), splitting at $a = 8$ gives
+\[
+A_1 \le \sum_{j=2}^{8} e^{-4\sqrt{j}} + \int_8^\infty e^{-4\sqrt{t}}\,dt
+= \sum_{j=2}^{8} e^{-4\sqrt{j}} + \left(\sqrt{2} + \frac{1}{8}\right) e^{-8\sqrt{2}}.
+\]
+Rounding each of the seven summands strictly upward ($0.0034935 + 0.0009798 + 0.0003355 + 0.0001305 + 0.0000556 + 0.0000254 + 0.0000123 = 0.0050326$) and using $(\sqrt{2} + 1/8)e^{-8\sqrt{2}} < 0.0000188$ yields $A_1 < 0.0050514 < 0.005052 < 0.0051$. Using $A_2 > 0$ and $\sqrt{12} < 3.4642$ in \eqref{eq:xk}, we obtain
+\begin{align*}
+x_k &< (3 + \sqrt{12}) A_1 < 6.4642 \times 0.0051 < 0.03297 < \frac{1}{30}, \\
+x_k + A_1 &< (4 + \sqrt{12}) A_1 < 7.4642 \times 0.0051 < 0.03807 < \frac{1}{25},
+\end{align*}
+whence $u_1 = L(k)^2 / x_k > 30\, L(k)^2$ and $M^{\mathrm{tgt}} = L(k)^2 / (x_k + A_1) > 25\, L(k)^2$.
+
+(2) By the pigeonhole principle, every $(j-1)$-subset $T \subset \{1,\dots,k\}$ omits at least one element of $\{k-j+1,\dots,k\}$, so $\sum_{r \notin T} u_r \ge u_{k-j+1}$. Summing over all $|T| = j-1$ gives $e_j \ge \frac{1}{j} u_{k-j+1} e_{j-1}$. Setting $j = k - \ell$ and using $e^{4\sqrt{3}} > 1020 > 1000$ gives (2).
+
+(3) By Newton's log-concavity inequality for the real-rooted polynomial $Q_k^{\mathrm{tgt}}$, for $j = k - \ell$ ($\ell \in \{2,\dots,k-2\}$) we have $(e_{j-1}/e_{j-2})/(e_j/e_{j-1}) > \frac{j}{j-1}\cdot\frac{\ell+2}{\ell+1}$, giving $W_\ell^{\mathrm{tgt}}/W_{\ell-1}^{\mathrm{tgt}} > \frac{\ell+1}{\ell}\cdot\frac{k-\ell}{k-\ell-1} > 1 + \frac{1}{k}$. Likewise, for all $k \ge 3$, $W_1^{\mathrm{tgt}}/(4 M^{\mathrm{tgt}}) = \frac{4}{3} \frac{e_{k-2}^2}{e_{k-1}e_{k-3}} > \frac{4}{3}\cdot\frac{k-1}{k-2}\cdot\frac{3}{2} > 2$, so $W_1^{\mathrm{tgt}} > 8 M^{\mathrm{tgt}}$.
+
+(4) From (1)--(2) and $L(k)^2 = e^{6\sqrt{k}} > e^{10.39} > 3 \times 10^4$, we have $M^{\mathrm{tgt}} > 7 \times 10^5$ and $W_{\ell-1}^{\mathrm{tgt}}/\ell > \frac{1000}{(\ell+1)k}L(k)^2 > 10^5$, so rounding \eqref{eq:rounding} yields $M \ge 1$ and $W_{\ell-1} \ge \ell \ge 2$ (hence $w_{P_\ell} \in \Z_{\ge 1}$). Since $e_1 = \sum_{j=1}^k u_j \le k L(k)^2 e^{4\sqrt{k}}$, Maclaurin's inequality gives $W_{\ell-1}^{\mathrm{tgt}} \le e_1$, so $W_{\ell-1} \le W_{\ell-1}^{\mathrm{tgt}} + \ell/2 \le 2 e_1 \le 2 k L(k)^2 e^{4\sqrt{k}}$ and $M \le 42 L(k)^2 + 1/2 < 45 L(k)^2$. Summing $w_i$ gives $\sum_{\ell=2}^{k-1} \frac{k}{\ell} W_{\ell-1} \le k^2(k-2) L(k)^2 e^{4\sqrt{k}}$ and $3 + M + 4 k M + (k-2) < 2 k^2 L(k)^2 e^{4\sqrt{k}}$, whence $S(k) \le 3 k^3 e^{10\sqrt{k}}$.
+\end{proof}
+
+\begin{lemma}[Explicit Coefficient Relative Error]\label{lem:rel_err}
+For every integer $k \ge 3$, the actual coefficients $\tilde{e}_j$ of $Q_k^{\mathrm{act}}(u) := (-1)^k E_k^{\mathrm{act}}(i\sqrt{u})$ satisfy
+\[
+\varepsilon_{\mathrm{rel}}(k) := \max_{0 \le j \le k} \frac{|\tilde{e}_j - e_j|}{e_j} \le \frac{80 + k^3}{1000\, L(k)^2} = \frac{80 + k^3}{1000}\, e^{-6\sqrt{k}}.
+\]
+Moreover, $W_1 > 7 M$ for all $k \ge 3$, and strict integer monotonicity $W_1 < W_2 < \dots < W_{k-2}$ holds for all $k \ge 4$ (and is vacuous for $k = 3$).
+\end{lemma}
+
+\begin{proof}
+Set $\delta_M := (M - M^{\mathrm{tgt}})/M^{\mathrm{tgt}}$ and $\delta_{W_{\ell-1}} := (W_{\ell-1} - W_{\ell-1}^{\mathrm{tgt}})/W_{\ell-1}^{\mathrm{tgt}}$ for $2 \le \ell \le k-1$; since $W_0 = W_0^{\mathrm{tgt}} = 4$ is exact, $\delta_{W_0} = 0$. By Lemma~\ref{lem:target_bounds}(1)--(2),
+\[
+|\delta_M| \le \frac{1/2}{25 L(k)^2} = \frac{1}{50 L(k)^2},
+\qquad
+|\delta_{W_{\ell-1}}| \le \frac{\ell/2}{1000\ell L(k)^2 / ((\ell+1)k)} = \frac{(\ell+1)k}{2000 L(k)^2} \le \frac{k^2}{2000 L(k)^2}.
+\]
+Each $\tilde{e}_j$ ($1 \le j \le k$) is a product of at most $k-2$ factors $W_{\ell-1}$ and at most $2$ copies of $M$ (via $W'_0 = M W_0$ and $\tilde{e}_k = M \tilde{e}_{k-1}$). Thus $\Sigma_\delta := 2|\delta_M| + \sum_{\ell=2}^{k-1}|\delta_{W_{\ell-1}}| \le \frac{80 + k^3}{2000 L(k)^2} \le \frac{1}{2}$ for all $k \ge 3$. Since $|\prod(1+\eta_r) - 1| \le e^{\sum|\eta_r|} - 1 \le 2\sum|\eta_r|$ whenever $\sum|\eta_r| \le 1/2$, we obtain $\varepsilon_{\mathrm{rel}}(k) \le 2\Sigma_\delta \le \frac{80+k^3}{1000} e^{-6\sqrt{k}}$. Finally, $\frac{k^2}{2000 L(k)^2} < \frac{1}{4k}$ preserves $W_1 > 7M$ and (for $k \ge 4$) $W_1 < \dots < W_{k-2}$ from Lemma~\ref{lem:target_bounds}(3).
+\end{proof}
+
+\begin{lemma}[IVT Tight Root Bracketing and Wilkinson Bound]\label{lem:ivt}
+Set $h := \frac{C}{2\sqrt{k}} = \frac{2}{\sqrt{k}}$, $s_j := \ln u_j$, and $\tilde{s}_j := \ln \tilde{u}_j$. For every integer $k \ge 3$, $Q_k^{\mathrm{act}}(u)$ has $k$ simple positive real roots $\tilde{u}_1 < \tilde{u}_2 < \dots < \tilde{u}_k$ satisfying
+\begin{equation}\label{eq:tight_bracket}
+u_m e^{-h/4} < \tilde{u}_m < u_m e^{+h/4}
+\qquad \Longleftrightarrow \qquad
+|\tilde{s}_m - s_m| < \frac{h}{4} \qquad (1 \le m \le k).
+\end{equation}
+Consequently, $E_k^{\mathrm{act}}(z) = \prod_{j=1}^k (z^2 + \tilde{\omega}_j^2)$ ($\tilde{\omega}_j := \sqrt{\tilde{u}_j}$) has $2k$ simple purely imaginary roots $\pm i \tilde{\omega}_j$ satisfying $\tilde{\omega}_1 > 4 L(k) > 100$, $\tilde{\omega}_k < 2 e^{5\sqrt{k}}$, $\tilde{s}_{j+1} - \tilde{s}_j > h/2 = 1/\sqrt{k}$, and minimum frequency spacing
+\[
+\tilde{\Delta} := \min\bigl\{\tilde{\omega}_1,\ \min_{1 \le j < k} (\tilde{\omega}_{j+1} - \tilde{\omega}_j)\bigr\} > 100 > 2.
+\]
+\end{lemma}
+
+\begin{proof}
+For every $j \in \{1,\dots,k-1\}$, $s_{j+1} - s_j = \ln(u_{j+1}/u_j) \ge h$ (for $j \ge 2$, $\frac{4}{\sqrt{j+1}+\sqrt{j}} \ge \frac{2}{\sqrt{k}} = h$; for $j = 1$, $\ln(u_2/u_1) > 1.76 > \frac{2}{\sqrt{3}} \ge h$). Define the $2k$ bracketing test points $x_m^\pm := u_m e^{\pm h/4}$; the intervals $J_m := (x_m^-, x_m^+)$ are pairwise disjoint with inter-interval log-gap at least $h/2$. For any $x \in \{x_m^-, x_m^+\}$ with $\tau_x := \ln x$, we have $|\tau_x - s_m| = h/4$ and $|\tau_x - s_j| \ge (|j-m| - \frac{1}{4})h$ for $j \neq m$ (with one side shifted outward by $+h/4$, leaving at most two indices with $|\tau_x - s_j| < h$). Since $f(y) := \ln\coth(y/2)$ is strictly positive and decreasing on $(0,\infty)$ with $\coth(y/2) < 1 + 2/y$ and $\int_0^\infty f(y)\,dy = \frac{\pi^2}{4}$, the Wilkinson condition factor $\Phi_k(x) := \prod_{j=1}^k \frac{x + u_j}{|x - u_j|}$ satisfies
+\[
+\ln \Phi_k(x) = \sum_{j=1}^k f\bigl(|\tau_x - s_j|\bigr)
+\le 2\ln\!\left(1 + \frac{8}{h}\right) + \frac{2}{h}\int_0^\infty f(y)\,dy
+= 2\ln\!\left(1 + 4\sqrt{k}\right) + \frac{\pi^2}{4}\sqrt{k}.
+\]
+Hence $\Phi_k(x) \le \Phi_k^{\mathrm{tight}} := (1 + 4\sqrt{k})^2 \exp\bigl(\frac{\pi^2}{4}\sqrt{k}\bigr)$. Combining with Lemma~\ref{lem:rel_err}, define $G(x) := \frac{80 + x^6}{1000}(1 + 4x)^2 e^{-(6 - \pi^2/4)x}$ for $x \ge \sqrt{3}$, so that $\varepsilon_{\mathrm{rel}}(k)\,\Phi_k^{\mathrm{tight}} \le G(\sqrt{k})$. By the AM--GM inequality applied to $80 + x^6 = 80 + 5 \cdot (x^6/5) \ge 6 \cdot 80^{1/6}(x^6/5)^{5/6} = 6(16/625)^{1/6} x^5$, we have $\frac{6x^5}{80 + x^6} \le (625/16)^{1/6} < 1.85$ for all $x > 0$. Since $\frac{8}{1 + 4x} \le \frac{8}{1 + 4\sqrt{3}} < 1.02$ for all $x \ge \sqrt{3}$ and $6 - \frac{\pi^2}{4} > 3.53$, the logarithmic derivative satisfies
+\[
+\frac{G'(x)}{G(x)} = \frac{6x^5}{80 + x^6} + \frac{8}{1 + 4x} - \left(6 - \frac{\pi^2}{4}\right) < 1.85 + 1.02 - 3.53 = -0.66 < 0 \qquad (\forall x \ge \sqrt{3}).
+\]
+Thus $G$ is strictly decreasing on $[\sqrt{3},\infty)$, giving for every integer $k \ge 3$:
+\[
+\varepsilon_{\mathrm{rel}}(k)\,\Phi_k^{\mathrm{tight}} \le G(\sqrt{k}) \le G(\sqrt{3}) = \frac{107}{1000}(1+4\sqrt{3})^2 e^{-(6-\pi^2/4)\sqrt{3}} < 0.0149 < 0.015 < \frac{1}{2}.
+\]
+At every endpoint $x \in \{x_m^\pm\}$, $|Q_k^{\mathrm{act}}(x) - Q_k^{\mathrm{tgt}}(x)| \le \varepsilon_{\mathrm{rel}}(k)\Phi_k(x)|Q_k^{\mathrm{tgt}}(x)| < \frac{1}{2}|Q_k^{\mathrm{tgt}}(x)|$, so $Q_k^{\mathrm{act}}(x)$ has the exact same strict sign as $Q_k^{\mathrm{tgt}}(x)$ at both endpoints of every $J_m$. By the Intermediate Value Theorem, each of the $k$ pairwise disjoint intervals $J_m \subset (0,\infty)$ contains at least one root $\tilde{u}_m$ of $Q_k^{\mathrm{act}}$. Because $\deg Q_k^{\mathrm{act}} = k$, these $k$ roots exhaust all roots of $Q_k^{\mathrm{act}}$ and every $\tilde{u}_m$ is simple. The bounds $\tilde{\omega}_1 > \sqrt{30 e^{-1/(2\sqrt{3})}}L(k) > 4 L(k) > 100$, $\tilde{\omega}_k < e^{1/(4\sqrt{3})}L(k)e^{2\sqrt{k}} < 2 e^{5\sqrt{k}}$, and $\tilde{\Delta} \ge \tilde{\omega}_1(e^{h/4} - 1) > 4 L(k)\cdot \frac{1}{2\sqrt{k}} > 100$ follow directly.
+\end{proof}
+
+\begin{lemma}[Real-Part Spectral Identity and Vertical-Line Lower Bound]\label{lem:realpart}
+For every integer $k \ge 3$, let $P_k(z) = E_k^{\mathrm{act}}(z) + \frac{1}{2k}(E_k^{\mathrm{act}})'(z)$ where $E_k^{\mathrm{act}}(z) = \prod_{j=1}^k(z^2 + \tilde{\omega}_j^2)$ has $\tilde{\Delta} > 2$. Then:
+\begin{enumerate}
+\item Every root $z \in \C$ of $P_k(z) = 0$ satisfies $-\frac{1}{k+1} < -\frac{1}{2k-1} < \RePart(z) < 0$.
+\item Along the vertical line $\mathcal{L} := \{-\frac{1}{k+1} + i y : y \in \R\}$, uniformly for all $y \in \R$,
+\[
+\bigl|P_k(\lambda)\bigr| \ge \frac{1}{6}\bigl|E_k^{\mathrm{act}}(\lambda)\bigr| = \frac{1}{6}\prod_{j=1}^k \bigl|\lambda^2 + \tilde{\omega}_j^2\bigr|.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, $P_k$ and $E_k^{\mathrm{act}}$ have no common root: every root $z_0 = \pm i\tilde{\omega}_j$ of $E_k^{\mathrm{act}}$ is simple, so $(E_k^{\mathrm{act}})'(z_0) \neq 0$ and hence $P_k(z_0) = \frac{1}{2k}(E_k^{\mathrm{act}})'(z_0) \neq 0$. For any $z = -u + iv$ with $E_k^{\mathrm{act}}(z) \neq 0$, dividing $P_k(z)$ by $E_k^{\mathrm{act}}(z)$ and taking real parts yields
+\[
+\RePart\!\left(\frac{P_k(z)}{E_k^{\mathrm{act}}(z)}\right) = 1 - \frac{1}{2k}\sum_{j=1}^k \left(\frac{u}{u^2 + (v - \tilde{\omega}_j)^2} + \frac{u}{u^2 + (v + \tilde{\omega}_j)^2}\right).
+\]
+If $P_k(z) = 0$, the sum equals $2k > 0$, which immediately rules out $u \le 0$ and forces $u > 0$ (strict Hurwitz stability). By conjugation symmetry of the real polynomial $P_k$ (and invariance of the sum under $v \mapsto -v$), we may assume $v \ge 0$ without loss of generality. Choosing $m \in \{1,\dots,k\}$ minimizing $|v - \tilde{\omega}_m|$, the single nearest term $u/(u^2 + (v - \tilde{\omega}_m)^2)$ is at most $1/u$, while the remaining $k-1$ terms with $(v - \tilde{\omega}_j)^2$ satisfy $|v - \tilde{\omega}_j| \ge (r - \frac{1}{2})\tilde{\Delta}$ on each side of $m$ and all $k$ terms with $(v + \tilde{\omega}_j)^2$ satisfy $v + \tilde{\omega}_j \ge \tilde{\omega}_j \ge r\tilde{\Delta}$, yielding for every $u > 0$ and $v \in \R$:
+\begin{equation}\label{eq:real_sum_bound}
+\sum_{j=1}^k \left(\frac{u}{u^2 + (v - \tilde{\omega}_j)^2} + \frac{u}{u^2 + (v + \tilde{\omega}_j)^2}\right)
+\le \frac{1}{u} + \frac{u}{\tilde{\Delta}^2}\left(2\sum_{r=1}^k \frac{1}{(r-\frac{1}{2})^2} + \sum_{r=1}^k \frac{1}{r^2}\right)
+\le \frac{1}{u} + \frac{12 u}{\tilde{\Delta}^2},
+\end{equation}
+using the elementary finite telescoping bounds $\sum_{r=1}^k r^{-2} \le 2$ and $\sum_{r=1}^k (r-\frac{1}{2})^{-2} \le 5$.
+
+If $P_k(z) = 0$ had a real root $z = -u < 0$ ($v = 0$), then $k = \sum_{j=1}^k \frac{u}{u^2 + \tilde{\omega}_j^2} \le \sum_{j=1}^k \frac{1}{2\tilde{\omega}_j} < \frac{k}{2\tilde{\Delta}} < \frac{k}{4}$, impossible. Thus all $2k$ roots occur in non-real conjugate pairs; since $P_k$ is monic with coefficient $1$ at $z^{2k-1}$, Vieta's formula $\sum_{r=1}^{2k} (-\RePart z_r) = 1$ forces $2u < 1$, i.e., $0 < u < \frac{1}{2}$. Substituting $u < \frac{1}{2}$ and $\tilde{\Delta} > 2$ into $2k \le \frac{1}{u} + \frac{12 u}{\tilde{\Delta}^2} < \frac{1}{u} + 3u$ gives in two steps: first, $3u < \frac{3}{2}$, so $2k - \frac{3}{2} < \frac{1}{u}$ and hence $u < \frac{1}{2k - 3/2} \le \frac{2}{9} < \frac{1}{3}$ (for all $k \ge 3$); second, $3u < 1$, so $2k - 1 < \frac{1}{u}$ and therefore $u < \frac{1}{2k - 1} < \frac{1}{k+1}$. Finally, setting $u = a := \frac{1}{k+1}$ in \eqref{eq:real_sum_bound} yields
+\[
+\RePart\!\left(\frac{P_k(\lambda)}{E_k^{\mathrm{act}}(\lambda)}\right) \ge 1 - \frac{1}{2k}\left(k + 1 + \frac{12}{(k+1)\tilde{\Delta}^2}\right) > 1 - \frac{k+2}{2k} = \frac{k-2}{2k} \ge \frac{1}{6} \qquad (\forall k \ge 3),
+\]
+and $|P_k(\lambda)/E_k^{\mathrm{act}}(\lambda)| \ge \RePart(P_k(\lambda)/E_k^{\mathrm{act}}(\lambda)) \ge \frac{1}{6}$ proves (2).
+\end{proof}
+
+We now break the finite-$K$ stability proof into three self-contained lemmas addressing the vertical-line product ratio, the explicit hub resolvent formula, and the split-ladder bound with homotopy non-crossing.
+
+\begin{lemma}[Voronoi Target-Node Vertical-Line Product Bound]\label{lem:voronoi}
+For every integer $k \ge 3$, define $E_k^{\mathrm{abs}}(r) := \prod_{j=1}^k(r^2 + \tilde{\omega}_j^2)$. Along the entire vertical line $\mathcal{L} = \{-a + i y : y \in \R\}$ ($a := \frac{1}{k+1}$, $r := |\lambda| = \sqrt{a^2 + y^2}$),
+\[
+\sup_{\lambda \in \mathcal{L}} \frac{E_k^{\mathrm{abs}}(|\lambda|)}{\bigl|E_k^{\mathrm{act}}(\lambda)\bigr|} \le \Psi_k := 8(k+1)\bigl(1 + 4\sqrt{k}\bigr)^2 \exp\!\left(\!\left(5 + \frac{\pi^2}{4}\right)\!\sqrt{k}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $\lambda = -a + iy \in \mathcal{L}$ and set $\xi := \ln r^2$. Recall from Lemma~\ref{lem:ivt} that the target log-roots $s_j = \ln u_j$ satisfy $s_{j+1} - s_j \ge h = 2/\sqrt{k}$, while the perturbed log-roots $\tilde{s}_j = \ln \tilde{u}_j$ satisfy $|\tilde{s}_j - s_j| < h/4$ for every $j \in \{1,\dots,k\}$. Choose $m \in \{1,\dots,k\}$ minimizing $|\xi - s_m|$ (a nearest \emph{target} node).
+\begin{itemize}
+\item \emph{All indices $j \neq m$:} For $j > m$, the Voronoi condition $|\xi - s_m| \le |\xi - s_{m+1}|$ forces $\xi \le \frac{1}{2}(s_m + s_{m+1})$, so $s_j - \xi = (s_j - s_{m+1}) + (s_{m+1} - \xi) \ge (j - m - 1)h + \frac{h}{2} = (j - m - \frac{1}{2})h$. Subtracting $|\tilde{s}_j - s_j| < \frac{h}{4}$ yields $\tilde{s}_j - \xi > (j - m - \frac{3}{4})h$. Symmetrically, for $j < m$, $\xi - \tilde{s}_j > (m - j - \frac{3}{4})h$. Thus $|\xi - \tilde{s}_j| > (|j-m| - \frac{3}{4})h > 0$ for every $j \neq m$. Because $|\lambda^2 + v|^2 = (a^2 - y^2 + v)^2 + 4a^2 y^2 = (r^2 - v)^2 + 4a^2 v > (r^2 - v)^2$ for every $v > 0$, we obtain
+\[
+\frac{r^2 + \tilde{u}_j}{|\lambda^2 + \tilde{u}_j|} < \frac{r^2 + \tilde{u}_j}{|r^2 - \tilde{u}_j|} = \coth\!\left(\frac{|\xi - \tilde{s}_j|}{2}\right) \qquad (j \neq m).
+\]
+Since $f(t) = \ln\coth(t/2)$ is positive and strictly decreasing on $(0,\infty)$, pulling out the single nearest term $|j-m|=1$ on each side (at most two terms, each $\le f(h/4) \le \ln(1 + 8/h) = \ln(1 + 4\sqrt{k})$) and bounding the remaining terms $|j-m| \ge 2$ on each side by $\frac{1}{h}\int_{h/4}^\infty f(t)\,dt < \frac{1}{h}\int_0^\infty f(t)\,dt = \frac{\pi^2}{4h}$ yields
+\[
+\prod_{j \neq m} \frac{r^2 + \tilde{u}_j}{|\lambda^2 + \tilde{u}_j|}
+\le \exp\!\left(2 f(h/4) + \frac{2}{h}\int_0^\infty f(t)\,dt\right)
+\le \bigl(1 + 4\sqrt{k}\bigr)^2 \exp\!\left(\frac{\pi^2}{4}\sqrt{k}\right).
+\]
+\item \emph{The single omitted index $j = m$:} Setting $A := a^2$, $v := \tilde{\omega}_m^2$, and $Y := y^2 \ge 0$, direct polynomial expansion verifies the exact identity
+\[
+\left(1 + \frac{v}{A}\right)\bigl((A + v - Y)^2 + 4 A Y\bigr) - (A + v + Y)^2
+= \frac{v}{A}\bigl(Y - (A + v)\bigr)^2 \ge 0.
+\]
+Hence uniformly for all $y \in \R$ (with no case split on $y$), using $\tilde{\omega}_m \ge \tilde{\omega}_1 > 100 > 1 > a$ and Lemma~\ref{lem:ivt} ($\tilde{\omega}_k < 2 e^{5\sqrt{k}}$),
+\[
+\frac{r^2 + \tilde{\omega}_m^2}{|\lambda^2 + \tilde{\omega}_m^2|}
+\le \sqrt{1 + \frac{\tilde{\omega}_m^2}{a^2}}
+< \frac{2\tilde{\omega}_m}{a}
+\le 2(k+1)\tilde{\omega}_k
+< 4(k+1) e^{5\sqrt{k}} < 8(k+1) e^{5\sqrt{k}}.
+\]
+\end{itemize}
+Multiplying the two bounds yields $E_k^{\mathrm{abs}}(r)/|E_k^{\mathrm{act}}(\lambda)| < \Psi_k$ uniformly on $\mathcal{L}$.
+\end{proof}
+
+\begin{lemma}[Explicit Hub Resolvent Formula and Uniform $T$-Bound]\label{lem:hub_resolvent}
+For every integer $k \ge 3$ and every $\lambda \in \mathcal{L} = \{-a + iy : y \in \R\}$, the linear system $(\lambda I_{3k} - M_{\mathrm{eff}}) u = \1_{3k}$ has a unique solution $u(\lambda) \in \C^{3k}$. Setting $t(\lambda) := 1 - u_0(\lambda)$ and $T(\lambda) := 1 + |t(\lambda)|$, we have the exact formula
+\begin{equation}\label{eq:t_exact}
+t(\lambda) = \frac{\lambda^{2k+1} - \sum_{j=1}^{k-2}\frac{j}{k}\tilde{e}_j\lambda^{2k-2j} - \tilde{e}_{k-1}\lambda^2 - \frac{\tilde{e}_{k-1}}{k}\lambda - \tilde{e}_k}{\lambda P_k(\lambda)},
+\end{equation}
+and uniformly for all $\lambda \in \mathcal{L}$,
+\[
+T(\lambda) \le 19 k \Psi_k.
+\]
+\end{lemma}
+
+\begin{proof}
+Since all eigenvalues of $M_{\mathrm{eff}}$ lie strictly to the right of $\mathcal{L}$ (Proposition~\ref{prop:gen_charpoly} and Lemma~\ref{lem:realpart}(1)), $\lambda I_{3k} - M_{\mathrm{eff}}$ is nonsingular on $\mathcal{L}$ and $\lambda \neq 0$. Write $S_\ell := w_{P_\ell} u_{P_\ell} + w_{A_\ell} u_{A_\ell}$ ($1 \le \ell \le k-1$, with $P_1 = 3, A_1 = 4$) and $\alpha_\ell := (k-\ell)/\ell$. Using $(M_{\mathrm{eff}} u)_i = (N_{\mathrm{core}} D_w u)_i - u_0$, the row equations of $(\lambda I_{3k} - M_{\mathrm{eff}})u = \1_{3k}$ read:
+\begin{align*}
+\text{Row }2:\quad &\lambda u_2 = 1 \implies u_2 = \frac{1}{\lambda}; \\
+\text{Row }1\text{ and }P_\ell\;(\ell \ge 2):\quad &\lambda u_1 + u_0 - u_2 = 1 \implies u_1 = u_{P_\ell} = \frac{1}{\lambda^2} + \frac{t}{\lambda}; \\
+\text{Row }5:\quad &\lambda u_5 - M u_1 = 1 \implies u_5 = \frac{1}{\lambda} + \frac{M}{\lambda^3} + \frac{M t}{\lambda^2}; \\
+\text{Rows }3, 4:\quad &\lambda u_3 = t + u_5, \quad \lambda u_4 = t + M u_1 + u_5 \implies u_4 - u_3 = \frac{M u_1}{\lambda}.
+\end{align*}
+Combining rows $3$ and $4$ yields the exact bottom expression
+\begin{equation}\label{eq:S1_exact}
+S_1 = (kM - 1)W_0 u_3 + W_0 u_4 = W_0\bigl(kM u_3 + (u_4 - u_3)\bigr) = W'_0\!\left(\frac{k}{\lambda} + \frac{1}{\lambda^2} + \frac{kM}{\lambda^3}\right)\!\left(t + \frac{1}{\lambda}\right).
+\end{equation}
+At each level $\ell \in \{2,\dots,k-1\}$, row $B_\ell$ gives $\lambda u_{B_\ell} = t + S_{\ell-1}$ and row $A_\ell$ gives $\lambda u_{A_\ell} = t + u_{B_\ell}$, so
+\begin{equation}\label{eq:Sell_up}
+S_\ell = W_{\ell-1}\!\left(\frac{t}{\lambda} + \frac{t + S_{\ell-1}}{\lambda^2} + \alpha_\ell\!\left(\frac{1}{\lambda^2} + \frac{t}{\lambda}\right)\right)
+= \frac{W_{\ell-1}}{\lambda^2}\!\left(S_{\ell-1} + \alpha_\ell + \left(1 + \frac{k}{\ell}\lambda\right)t\right).
+\end{equation}
+Finally, hub row $0$ reads $(\lambda + 1)u_0 - S_{k-1} = 1$, i.e.,
+\begin{equation}\label{eq:Skm1_top}
+S_{k-1} = \lambda - (\lambda + 1) t.
+\end{equation}
+Writing $S_\ell = \alpha_\ell^{\mathrm{res}}(\lambda) + \beta_\ell(\lambda)\, t$ (where $\beta_\ell(\lambda)$ is the exact same polynomial-in-$\lambda^{-1}$ from Proposition~\ref{prop:gen_charpoly}) and unrolling \eqref{eq:S1_exact}--\eqref{eq:Sell_up} from $\ell = 1$ to $\ell = k-1$ gives
+\[
+\alpha_{k-1}^{\mathrm{res}}(\lambda)
+= \sum_{j=1}^{k-2} \frac{j}{k-j}\frac{A_j}{\lambda^{2j}} + \frac{A_{k-1}}{W'_0 \lambda^{2k-4}}\cdot \frac{1}{\lambda}\beta_1(\lambda)
+= \sum_{j=1}^{k-2} \frac{j}{k}\frac{\tilde{e}_j}{\lambda^{2j}} + \frac{\tilde{e}_{k-1}}{\lambda^{2k-2}} + \frac{\tilde{e}_{k-1}}{k\lambda^{2k-1}} + \frac{\tilde{e}_k}{\lambda^{2k}}.
+\]
+Substituting $S_{k-1} = \alpha_{k-1}^{\mathrm{res}}(\lambda) + \beta_{k-1}(\lambda) t$ into \eqref{eq:Skm1_top} yields $(\lambda + 1 + \beta_{k-1}(\lambda)) t = \lambda - \alpha_{k-1}^{\mathrm{res}}(\lambda)$. Multiplying both sides by $\lambda^{2k-1}$ and applying Proposition~\ref{prop:gen_charpoly} ($\lambda^{2k-1}(\lambda + 1 + \beta_{k-1}(\lambda)) = P_k(\lambda)$) immediately yields \eqref{eq:t_exact}.
+
+To bound $|t(\lambda)|$, write $r := |\lambda| \ge a = \frac{1}{k+1}$. Since $\tilde{e}_j > 0$ for all $j$, we have $E_k^{\mathrm{abs}}(r) = r^{2k} + \sum_{j=1}^{k-1}\tilde{e}_j r^{2k-2j} + \tilde{e}_k$. Moreover, $M \ge 1$ implies $r \le r^2 + 1 \le r^2 + M$, so $\frac{\tilde{e}_{k-1}}{k} r < \tilde{e}_{k-1} r \le \tilde{e}_{k-1} r^2 + M\tilde{e}_{k-1} = \tilde{e}_{k-1} r^2 + \tilde{e}_k$. By the triangle inequality on the numerator of \eqref{eq:t_exact},
+\[
+\bigl|\lambda P_k(\lambda) t(\lambda)\bigr|
+\le r^{2k+1} + \sum_{j=1}^{k-2}\tilde{e}_j r^{2k-2j} + 2\bigl(\tilde{e}_{k-1} r^2 + \tilde{e}_k\bigr)
+\le (r + 2) E_k^{\mathrm{abs}}(r).
+\]
+Dividing by $r |P_k(\lambda)| \ge \frac{r}{6}|E_k^{\mathrm{act}}(\lambda)|$ (Lemma~\ref{lem:realpart}(2)) and applying Lemma~\ref{lem:voronoi} gives
+\[
+|t(\lambda)| \le 6\!\left(1 + \frac{2}{r}\right)\Psi_k \le 6(2k + 3)\Psi_k,
+\]
+and hence $T(\lambda) = 1 + |t(\lambda)| \le (12 k + 19)\Psi_k \le 19 k \Psi_k$ (since $k \ge 3$ and $\Psi_k \ge 1$).
+\end{proof}
+
+\begin{lemma}[Sherman--Morrison Similarity, Split-Ladder Bound, and Finite-$K$ Stability]\label{lem:finiteK}
+For every integer $k \ge 3$, let $C_K$ be the $3k \times 3k$ reduced clone matrix from \cite[Lemma~2.3]{Liu2026v13} at $c = k + 1$. Then:
+\begin{enumerate}
+\item $C_K$ is similar to $I_{3k} + c M_K$, where $M_K := M_{\mathrm{eff}} - \frac{1}{K+S(k)} \1_{3k}(w_{\mathrm{core}}^T M_{\mathrm{eff}})$, and for every $\lambda \notin \operatorname{spec}(M_{\mathrm{eff}})$,
+\[
+\det(\lambda I_{3k} - M_K) = \det(\lambda I_{3k} - M_{\mathrm{eff}}) \cdot \frac{K + g(\lambda)}{K + S(k)},
+\qquad
+g(\lambda) := \lambda\, w_{\mathrm{core}}^T (\lambda I_{3k} - M_{\mathrm{eff}})^{-1} \1_{3k}.
+\]
+\item Uniformly along $\mathcal{L} = \{-\frac{1}{k+1} + iy : y \in \R\}$, $|g(\lambda)| \le 380\, k^4 S(k)^2 \Psi_k < 400\, k^4 S(k)^2 \Psi_k < K(k)$.
+\item Consequently, $C_K$ is strictly positive-stable for every integer $K \ge K(k)$, and $N_0(k) := S(k) + K(k)$ satisfies
+\[
+N_0(k) \le e^{44\sqrt{k}} \quad (\forall k \ge 3),
+\qquad
+\limsup_{k \to \infty} \frac{\ln N_0(k)}{\sqrt{k}} \le 25 + \frac{\pi^2}{4}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Conjugating $(L_K^T L_K)^{-1} L_K^T A_K(0) L_K$ by $D_{w_{\mathrm{core}}}^{-1/2}$ transforms $L_K^T L_K$ to $I_{3k} + K^{-1}\1_{3k} w_{\mathrm{core}}^T$, whose exact Sherman--Morrison inverse is $I_{3k} - \frac{1}{K+S}\1_{3k} w_{\mathrm{core}}^T$. Multiplying on the right by $I_{3k} + c M_{\mathrm{eff}} + K^{-1}\1_{3k} w_{\mathrm{core}}^T$ cancels the $K^{-1}\1_{3k} w_{\mathrm{core}}^T$ term identically, leaving $I_{3k} + c M_K$. Applying the Matrix Determinant Lemma together with $M_{\mathrm{eff}}(\lambda I - M_{\mathrm{eff}})^{-1} = \lambda(\lambda I - M_{\mathrm{eff}})^{-1} - I$ yields the determinant identity.
+
+(2) Write $S := S(k) \ge 3k \ge 9$, $r := |\lambda|$, and $T := T(\lambda) = 1 + |t(\lambda)| \ge 1$.
+\begin{itemize}
+\item \emph{Region $r \ge 2 S$:} Every row of $M_{\mathrm{eff}} = (N_{\mathrm{core}} - \1_{3k} e_0^T)D_{w_{\mathrm{core}}}$ has $\ell_1$-norm at most $S$, so $\|M_{\mathrm{eff}}\|_\infty \le S$ and the Neumann series gives $\|(\lambda I - M_{\mathrm{eff}})^{-1}\|_\infty \le (r - S)^{-1} \le 2/r$, hence $|g(\lambda)| \le r \cdot S \cdot (2/r) = 2 S < K(k)$.
+\item \emph{Region $\frac{1}{k+1} \le r \le 2 S$:} Invert \eqref{eq:Sell_up} to obtain the downward recurrence for $\ell = k-1,\dots,2$:
+\begin{equation}\label{eq:Sell_down}
+S_{\ell-1} = \frac{\lambda^2}{W_{\ell-1}} S_\ell - \alpha_\ell - \left(1 + \frac{k}{\ell}\lambda\right) t.
+\end{equation}
+For every $\ell \in \{2,\dots,k-1\}$, since $\alpha_\ell < k$, $r \le 2S$, and $kS \ge 27 > 1$, the additive term satisfies
+\[
+\left|\alpha_\ell + \left(1 + \frac{k}{\ell}\lambda\right)t\right| \le k + (1 + 2 k S)(T - 1) \le 3 k S T.
+\]
+Likewise, \eqref{eq:Skm1_top} gives $|S_{k-1}| \le r + (r + 1)(T - 1) \le 3 S T$. Because $W_1 < \dots < W_{k-2}$ (Lemma~\ref{lem:rel_err}, vacuous for $k=3$), define the split index $\ell_* \in \{1,\dots,k-1\}$ as follows: set $\ell_* := 1$ if $r^2 < W_1$, and otherwise set $\ell_* := \max\{\ell \in \{2,\dots,k-1\} : W_{\ell-1} \le r^2\}$.
+  \begin{itemize}
+  \item \emph{Case $\ell_* = 1$ (including $k=3$ whenever $r^2 < W_1$):} Here $r^2 / W_{\ell-1} < 1$ for every $\ell \in \{2,\dots,k-1\}$. Stepping downward via \eqref{eq:Sell_down} from $|S_{k-1}| \le 3 S T$ gives $|S_\ell| \le 3 S T + (k - 1 - \ell)\cdot 3 k S T \le 3 k^2 S T$ for all $1 \le \ell \le k-1$.
+  \item \emph{Case $\ell_* \ge 2$:} For $\ell \in \{\ell_*,\dots,k-1\}$ (empty downward steps if $\ell_* = k-1$), stepping downward via \eqref{eq:Sell_down} using $r^2/W_{j-1} < 1$ ($j = k-1,\dots,\ell_*+1$) again gives $|S_\ell| \le 3 k^2 S T$. For the upward range $1 \le \ell \le \ell_*$, we have $r^2 \ge W_1 > 7 M \ge 7$ (Lemma~\ref{lem:rel_err}), so $r > 2 > 1$ and $M/r^2 < 1/7$. In \eqref{eq:S1_exact}, $|t + 1/\lambda| < T$, $W'_0 = M W_0 < S$, and $|\frac{k}{\lambda} + \frac{1}{\lambda^2} + \frac{kM}{\lambda^3}| < k + 1 + \frac{k}{7} < 2k$, yielding $|S_1| \le 2 k S T$. Stepping upward via \eqref{eq:Sell_up} using $W_{\ell-1}/r^2 \le 1$ ($2 \le \ell \le \ell_*$) gives $|S_\ell| \le 2 k S T + (\ell - 1)\cdot 3 k S T \le 3 k^2 S T$ for all $1 \le \ell \le \ell_*$.
+  \end{itemize}
+Thus $|S_\ell| \le 3 k^2 S T$ holds uniformly for all $\ell \in \{1,\dots,k-1\}$. Using $\lambda u_{B_\ell} = S_{\ell-1} + t$ ($\ell \ge 2$), group $g(\lambda) = \lambda \sum_{i=0}^{3k-1} w_i u_i$ explicitly as
+\[
+g(\lambda) = \lambda(u_0 + M u_1 + u_2 + u_5) + \lambda\sum_{\ell=1}^{k-1} S_\ell + \sum_{\ell=2}^{k-1}(S_{\ell-1} + t).
+\]
+Substituting $u_0 = 1 - t$, $u_2 = 1/\lambda$, $u_1 = 1/\lambda^2 + t/\lambda$, $u_5 = 1/\lambda + M/\lambda^3 + M t/\lambda^2$ into the first group and using $\frac{1}{k+1} \le r \le 2S$ and $M < S$:
+\begin{align*}
+\bigl|\lambda(u_0 + M u_1 + u_2 + u_5)\bigr|
+&\le r T + M(k+1)T + 2 + M(k+1)^2 T \\
+&\le \bigl(4 + (k+1) + (k+1)^2\bigr) S T \le 3 k^2 S T, \\
+\left|\lambda\sum_{\ell=1}^{k-1} S_\ell\right| &\le (2S)(k-1)(3 k^2 S T) \le 6 k^3 S^2 T, \\
+\left|\sum_{\ell=2}^{k-1}(S_{\ell-1} + t)\right| &\le (k-2)(3 k^2 S T + T) \le 4 k^3 S^2 T.
+\end{align*}
+Summing all three groups and applying Lemma~\ref{lem:hub_resolvent} ($T \le 19 k \Psi_k$) yields
+\[
+|g(\lambda)| \le 11 k^3 S^2 T < 20 k^3 S^2 T \le 380\, k^4 S^2 \Psi_k < 400\, k^4 S^2 \Psi_k < K(k).
+\]
+\end{itemize}
+
+(3) Define the continuous homotopy $M(\tau) := M_{\mathrm{eff}} - \tau \1_{3k}(w_{\mathrm{core}}^T M_{\mathrm{eff}})$ for $\tau \in [0, \tau_0]$, where $\tau_0 := \frac{1}{K(k) + S}$. At $\tau = 0$, the spectrum of $M(0) = M_{\mathrm{eff}}$ consists of the eigenvalue $0$ (multiplicity $k$) together with the $2k$ roots of $P_k(\lambda) = 0$ (Proposition~\ref{prop:gen_charpoly}); by Lemma~\ref{lem:realpart}(1), all $3k$ eigenvalues satisfy $\RePart(\lambda) > -\frac{1}{k+1}$. For every $\tau \in (0, \tau_0]$, setting $K_\tau := \tau^{-1} - S \ge K(k)$ gives $M(\tau) = M_{K_\tau}$, so by (1)--(2) every $\lambda \in \mathcal{L}$ satisfies $|g(\lambda)| < K(k) \le K_\tau$ and hence $\det(\lambda I_{3k} - M(\tau)) \neq 0$. Moreover, $\sup_{\tau \in [0,\tau_0]} \|M(\tau)\|_\infty < \infty$, so all eigenvalues of $M(\tau)$ remain uniformly bounded and cannot cross into $\{\RePart(\lambda) \le -\frac{1}{k+1}\}$ via infinity. By continuity of the minimum real part $\tau \mapsto \min\{\RePart(\lambda) : \lambda \in \operatorname{spec}(M(\tau))\}$ on the connected interval $[0, \tau_0]$, every eigenvalue of $M(\tau)$ lies strictly in $\{\RePart(\lambda) > -\frac{1}{k+1}\}$ for all $\tau \in [0, \tau_0]$. In particular, for every integer $K \ge K(k)$, $\tau_K := \frac{1}{K+S} \in (0, \tau_0]$ gives $I_{3k} + (k+1)M_K$ (and hence $C_K$) strictly positive-stable.
+
+Finally, define
+\[
+F(k) := 400 k^4 \bigl(3 k^3 e^{10\sqrt{k}}\bigr)^2 \Psi_k = 28800\, k^{10}(k+1)\bigl(1+4\sqrt{k}\bigr)^2 e^{(25+\pi^2/4)\sqrt{k}}.
+\]
+By Lemma~\ref{lem:target_bounds}(4) and \eqref{eq:Kk_def}, $S(k) + 2 < F(k)$, so
+\[
+N_0(k) = S(k) + \bigl\lceil 400 k^4 S(k)^2 \Psi_k \bigr\rceil + 1 \le S(k) + F(k) + 2 \le 2 F(k).
+\]
+Writing $x := \sqrt{k} \ge \sqrt{3}$, we have $\frac{\ln(2 F(k))}{\sqrt{k}} = 25 + \frac{\pi^2}{4} + h(x)$, where
+\[
+h(x) := \frac{\ln 57600 + 20\ln x + \ln(x^2 + 1) + 2\ln(1 + 4x)}{x}.
+\]
+For all $x \ge \sqrt{3}$, $20 + \frac{2x^2}{x^2+1} + \frac{8x}{1+4x} < 20 + 2 + 2 = 24$, while $\ln 57600 + 20\ln\sqrt{3} + \ln 4 + 2\ln(1+4\sqrt{3}) > 10.96 + 10.98 + 1.38 + 4.14 = 27.46 > 27.4$. Hence $x^2 h'(x) < 24 - 27.4 = -3.4 < 0$ on $[\sqrt{3},\infty)$, so $h$ is strictly decreasing on $[\sqrt{3},\infty)$. Consequently, for every integer $k \ge 3$,
+\[
+\frac{\ln N_0(k)}{\sqrt{k}} \le 25 + \frac{\pi^2}{4} + h(\sqrt{3}) < 43.33 < 44,
+\]
+proving $N_0(k) \le e^{44\sqrt{k}}$, and since $\lim_{x\to\infty} h(x) = 0$, $\limsup_{k\to\infty} \frac{\ln N_0(k)}{\sqrt{k}} \le 25 + \frac{\pi^2}{4}$.
+\end{proof}
+
+\section{Strict Full-Support Positivity and Proof of Theorem~\texorpdfstring{\ref{thm:superlog}}{1.1}}\label{sec:positivity}
+
+\begin{proposition}[Strict Positivity via Affine Downward Induction]\label{prop:positivity}
+For every integer $k \ge 3$ and $c = k + 1$, the linear system $(I_{3k} + c N_{\mathrm{core}} D_{w_{\mathrm{core}}}) v = \1_{3k}$ admits a unique solution $v \in \R^{3k}$, and it satisfies $v_i > 0$ for all $0 \le i < 3k$ and $1 - c v_0 > 0$.
+\end{proposition}
+
+\begin{proof}
+Set $c = k + 1 \ge 4$ and $\alpha_\ell := \frac{k-\ell}{\ell} \le k$ ($2 \le \ell \le k-1$). Define $(a_\ell, b_\ell)$ for $\ell = k-1,\dots,2$ by top initialization
+\[
+a_{k-1} := \frac{c^2 - c + 1}{c^3 W_{k-2}}, \qquad b_{k-1} := \alpha_{k-1} + \frac{1}{c^3 W_{k-2}},
+\]
+and (for $k \ge 4$; vacuous when $k = 3$) downward recurrence
+\[
+a_{\ell-1} := \frac{c - 1 + a_\ell}{c^2 W_{\ell-2}}, \qquad b_{\ell-1} := \alpha_{\ell-1} + \frac{b_\ell}{c^2 W_{\ell-2}} \qquad (\ell = k-1,\dots,3).
+\]
+By Lemma~\ref{lem:target_bounds}(4), every $W_{\ell-1} \ge 1$ ($2 \le \ell \le k-1$), so all denominators $c^3 W_{k-2}$ and $c^2 W_{\ell-2}$ are strictly positive. At the top level $\ell = k-1$, $c(c-1) < c^2 - c + 1 < c^2$ gives $\frac{c-1}{c^2 W_{k-2}} < a_{k-1} < \frac{1}{c W_{k-2}} \le \frac{1}{4} < \frac{1}{2}$, and $0 < b_{k-1} \le \frac{1}{2} + \frac{1}{64} < 2k$. For $k \ge 4$, downward induction from $\ell$ to $\ell-1$ uses $0 < a_\ell < \frac{1}{2} < 1$ and $0 < b_\ell < 2k$ (with $c^2 W_{\ell-2} \ge 16$) to yield uniformly for all $\ell \in \{2,\dots,k-1\}$:
+\[
+\frac{c-1}{c^2 W_{\ell-1}} < a_\ell < \frac{1}{c W_{\ell-1}} < \frac{1}{2}, \qquad 0 < b_\ell < 2k.
+\]
+Next set $D_{\mathrm{bot}} := c^2 W_0(k c^2 M^2 + (k-c)M) = 4 c^2(k c^2 M^2 - M)$. Since $k \ge 3$, $c \ge 4$, and $M \ge 1$, we have $k c^2 M \ge 48 > 2$, hence $D_{\mathrm{bot}} \ge 2 k c^4 M^2 > 0$. Because $b_2 > 0$, the denominator $D_{\mathrm{bot}} + b_2$ is strictly positive, so we may define
+\[
+x := \frac{c - 1 + a_2}{D_{\mathrm{bot}} + b_2} \in \left(0,\ \frac{c}{2 k c^4 M^2}\right) = \left(0,\ \frac{1}{2 k c^3 M^2}\right).
+\]
+Now define $v \in \R^{3k}$ explicitly by $v_0 := \frac{c-1+x}{c^2}$, $v_1 := x$, $v_2 := \frac{1-x}{c}$, $v_3 := (1 + c^2 M)x$, $v_4 := (1 + c(c-1)M)x$, $v_5 := \frac{1 - (c^2 M + 1)x}{c}$, and for $\ell = 2,\dots,k-1$: $v_{P_\ell} := x$, $v_{A_\ell} := a_\ell - b_\ell x$, and $v_{B_\ell} := \frac{1 - v_{A_\ell}}{c}$. Direct substitution into every row of $(I_{3k} + c N_{\mathrm{core}} D_{w_{\mathrm{core}}}) v = \1_{3k}$ (with row $B_2$ matching $(D_{\mathrm{bot}} + b_2)x = c - 1 + a_2$, and rows $B_\ell$ for $\ell \ge 3$ matching the affine recurrence; for $k=3$ only row $B_2$ and row $0$ occur) verifies that $v$ is an exact solution. Moreover, because the homogeneous system $(I_{3k} + c N_{\mathrm{core}} D_{w_{\mathrm{core}}}) u = 0$ eliminates identically to $(D_{\mathrm{bot}} + b_2) u_1 = 0$ with $D_{\mathrm{bot}} + b_2 > 0$, the matrix $I_{3k} + c N_{\mathrm{core}} D_{w_{\mathrm{core}}}$ is nonsingular and $v$ is its unique solution.
+
+For strict positivity, $v_0, v_1, v_3, v_4, v_{P_\ell} > 0$ hold immediately. Since $(c^2 M + 1)x \le 2 c^2 M x < \frac{1}{k c M} < 1$, we obtain $v_5 > 0$ and $v_2 = 1 - c v_0 > 0$. Finally, for every $\ell \in \{2,\dots,k-1\}$, Lemma~\ref{lem:target_bounds}(1),(4) gives $M \ge 25 L(k)^2 - 1/2 > 24 L(k)^2$ and $W_{\ell-1} \le 2 k L(k)^2 e^{4\sqrt{k}}$, so
+\begin{align*}
+\frac{b_\ell x}{a_\ell}
+&< \frac{2k \cdot \frac{1}{2 k c^3 M^2}}{\frac{c-1}{c^2 W_{\ell-1}}}
+= \frac{W_{\ell-1}}{c(c-1)M^2}
+\le \frac{2 k L(k)^2 e^{4\sqrt{k}}}{k(k+1)\cdot 576 L(k)^4} \\
+&= \frac{1}{288(k+1)e^{2\sqrt{k}}}
+\le \frac{1}{1152 e^{2\sqrt{3}}} < 3\times 10^{-5} < 1
+\end{align*}
+(decreasing in $k$ for all $k \ge 3$). Hence $0 < v_{A_\ell} = a_\ell - b_\ell x < a_\ell < \frac{1}{2}$, which in turn implies $v_{B_\ell} = \frac{1 - v_{A_\ell}}{c} > \frac{1}{2c} > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:superlog}]
+For any integer $k \ge 3$ and any integer $n \ge N_0(k)$, set $K := n - S(k) \ge K(k)$. By Lemma~\ref{lem:finiteK}(3), $C_K$ is positive-stable at $c = k + 1$; by Proposition~\ref{prop:positivity}, core and clone positivity hold at $c = k + 1$. Applying Lemma~\ref{lem:fixedK_bridge} at $q = k$ produces a globally nondegenerate $n$-neuron non-clique CTLN at exact ratio $q = k$ admitting a linearly stable full-support fixed point, proving $q^*(n) \ge k$.
+
+In particular, for any integer $n \ge \lceil e^{44\sqrt{3}} \rceil$, setting $k := \lfloor (\frac{\ln n}{44})^2 \rfloor \ge 3$ gives $n \ge e^{44\sqrt{k}} \ge N_0(k)$ by Lemma~\ref{lem:finiteK}(3), hence $q^*(n) \ge k = \lfloor (\frac{\ln n}{44})^2 \rfloor$. For the asymptotic constant (without assuming monotonicity of $q^*(n)$), let $A := 25 + \pi^2/4$ and fix any $\eta > 0$. By Lemma~\ref{lem:finiteK}(3), $\limsup_{k\to\infty} \frac{\ln N_0(k)}{\sqrt{k}} \le A$, so there exists $k_1(\eta) \ge 3$ such that $N_0(k) \le e^{(A+\eta)\sqrt{k}}$ for all $k \ge k_1(\eta)$. For every integer $n \ge \lceil e^{(A+\eta)\sqrt{k_1(\eta)}} \rceil$, setting $k(n) := \lfloor (\frac{\ln n}{A+\eta})^2 \rfloor \ge k_1(\eta)$ gives $n \ge e^{(A+\eta)\sqrt{k(n)}} \ge N_0(k(n))$, hence $q^*(n) \ge k(n) > (\frac{\ln n}{A+\eta})^2 - 1$. Dividing by $(\ln n)^2$ and taking $\liminf_{n\to\infty}$ yields $\liminf_{n\to\infty} \frac{q^*(n)}{(\ln n)^2} \ge \frac{1}{(A+\eta)^2}$. Letting $\eta \to 0^+$ gives $\liminf_{n\to\infty} \frac{q^*(n)}{(\ln n)^2} \ge \frac{1}{(25 + \pi^2/4)^2} > \frac{1}{755}$.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:obstructions}}{1.2} and Regular Circulant Oriented Graphs}\label{sec:obstructions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:obstructions}]
+(a)(i) Along $\delta(\varepsilon) = q\varepsilon/(1-\varepsilon)$ with $t := \frac{\varepsilon}{1-\varepsilon}$, dividing $I_n - W = \varepsilon I_n + (1-\varepsilon)J_n + (\delta + \varepsilon)N$ by $1-\varepsilon$ yields the exact identity
+\[
+\frac{I_n - W}{1 - \varepsilon} = J_n + t\bigl(I_n + (q+1)N\bigr) + q t^2 N.
+\]
+Here $B = P_{\1^\perp} N P_{\1^\perp}|_{\1^\perp}$ governs the first-order compression onto $\1^\perp$. Since $\tr(N) = 0$, the $n-1$ eigenvalues $\lambda_1,\dots,\lambda_{n-1}$ of $B$ satisfy
+\[
+\sum_{j=1}^{n-1} \RePart(\lambda_j) = \tr(B) = \tr(N) - \frac{\1_n^T N \1_n}{n} = -\frac{m_{\mathrm{non}}}{n}.
+\]
+Positive-stability of $I_{n-1} + (q+1)B$ requires $\RePart(\lambda_j) > -\frac{1}{q+1}$ for all $j$; summing over $j = 1,\dots,n-1$ gives $-\frac{n-1}{q+1} < -\frac{m_{\mathrm{non}}}{n}$, i.e., $q + 1 < \frac{n(n-1)}{m_{\mathrm{non}}}$.
+
+(a)(ii) Suppose toward a contradiction that at some legal $(\varepsilon,\delta)$ with $q = \delta(1-\varepsilon)/\varepsilon > 1$, $I_n - W$ admits a strictly positive fixed point $x^* \in \R^n_{>0}$ and is positive-stable. Writing $\sigma := \1_n^T x^* > 0$, $(I_n - W)x^* = \1_n$ gives $\varepsilon x^* + (\delta + \varepsilon)N x^* = (1 - (1-\varepsilon)\sigma)\1_n$. Because the left-hand side is strictly positive, $c_0 := 1 - (1-\varepsilon)\sigma > 0$; setting $\tilde{x} := \frac{\varepsilon}{c_0} x^* \in \R^n_{>0}$ gives $(I_n + \alpha N)\tilde{x} = \1_n$ with $\alpha := \frac{\delta + \varepsilon}{\varepsilon} = \frac{q}{1-\varepsilon} + 1 > 2$. If column $j$ of $N$ is nonzero (say $N_{ij} = 1$), then row $i$ forces $\tilde{x}_i + \alpha \tilde{x}_j \le 1$, hence $\tilde{x}_j < 1/\alpha < 1$, which implies $(N\tilde{x})_j = (1 - \tilde{x}_j)/\alpha > 0$ so row $j$ of $N$ is nonzero. Contrapositively, every zero row of $N$ must also be a zero column (a universal clique vertex). Since $G$ has no universal clique vertex, every row sum of $N$ is at least $1$; combined with $m_{\mathrm{non}} = n$, every row sum of $N$ equals $1$, i.e., $N\1_n = \1_n$. Thus $\operatorname{span}\{\1_n\}$ is invariant under $I_n - W$, and the eigenvalues of $I_n - W$ on the quotient $\C^n/\operatorname{span}\{\1_n\}$ are $\varepsilon + (\delta + \varepsilon)\mu$, where $\mu$ ranges over the eigenvalues of the functional digraph $N$ on $\C^n/\operatorname{span}\{\1_n\}$. Since $N$ has zero diagonal, every directed cycle of $N$ has length $L \ge 2$ and contributes a root of unity $\mu = e^{2\pi i r/L}$ ($1 \le r < L$, hence in $\C^n/\operatorname{span}\{\1_n\}$) with $\RePart(\mu) = \cos(2\pi r/L) \le -\frac{1}{2}$. For this eigenvalue,
+\[
+\RePart\bigl(\varepsilon + (\delta + \varepsilon)\mu\bigr) \le \varepsilon - \frac{\delta + \varepsilon}{2} = \frac{\varepsilon - \delta}{2} < 0
+\]
+(since $q > 1 \implies \delta > \frac{\varepsilon}{1-\varepsilon} > \varepsilon$), contradicting positive-stability of $I_n - W$. (Without the strict-positivity assumption, the conclusion fails: for the $5\times 5$ matrix with nonzero entries $N_{1,3} = N_{4,1} = N_{4,2} = N_{5,1} = N_{5,4} = 1$, $m_{\mathrm{non}} = 5$ and no vertex has both zero row and zero column, yet $I_4 + \frac{5}{2} B$ is positive-stable at $q = 3/2$.)
+
+(b) Because $N_0$ has zero diagonal, $(M_{\mathrm{eff}})_{jj} = ((N_0 - \1_m r^T)D_w)_{jj} = -r_j w_j$, so $\tr(M_{\mathrm{eff}}) = -\sum_{j : r_j = 1} w_j < 0$ (as $r \neq 0$ and $w_j > 0$). Positive-stability of $I_m + (q+1)M_{\mathrm{eff}}$ requires $\RePart(\mu_j) > -\frac{1}{q+1}$ for all $m$ eigenvalues $\mu_j$ of $M_{\mathrm{eff}}$; summing gives $-\frac{m}{q+1} < -\sum_{r_j=1} w_j$, i.e., $q + 1 < m / \sum_{r_j=1} w_j$.
+\end{proof}
+
+\begin{remark}[Regular Circulant Oriented Graphs]\label{rem:circulant}
+Regular tournaments ($m_{\mathrm{non}} = n(n-1)/2$) satisfy $q < 1$ under the limit-stability hypothesis of Theorem~\ref{thm:obstructions}(a)(i). More generally, for any $d$-regular circulant oriented graph ($A_{ij} + A_{ji} \le 1$) with adjacency matrix $A$, the projected non-edge matrix $B = P_{\1^\perp}(J_n - I_n - A)P_{\1^\perp}|_{\1^\perp}$ is normal with $\RePart(\lambda_k(B)) = -1 - \frac{1}{2}\mu_k$, where $\mu_2,\dots,\mu_n$ are the eigenvalues of the underlying $2d$-regular undirected Cayley graph $A + A^T$ restricted to $\1^\perp$. Since $\tr(A + A^T) = 0$ and $(A + A^T)\1_n = 2d\1_n$, we have $\sum_{k=2}^n \mu_k = -2d \ge -(n-1)$, so $\max_{2 \le k \le n} \mu_k \ge -1$ and therefore $\min_{2 \le k \le n} \RePart(\lambda_k(B)) \le -\frac{1}{2}$. Strict positive-stability of $I_{n-1} + (q+1)B$ then forces $1 - \frac{1}{2}(q+1) > 0$, i.e., $q < 1$.
+\end{remark}
+
+\section{Compact Lower-Bound Frontier and Lean~4 Machine Verification}\label{sec:lean}
+
+Alongside Theorem~\ref{thm:superlog}, we obtained tighter concrete finite lower bounds on $q^*(n)$ and expanded the companion Lean~4.33.1 + Mathlib formalization (\texttt{ctln-\allowbreak unbounded-\allowbreak thresholds}, public Release \texttt{v2.0.0} incorporating commit \texttt{f4855de9c210ad3d8393\allowbreak 6b8aa94ce9769ff267fe} on branch \texttt{paper3-\allowbreak superlog}: 3,406 build jobs, 0 errors, 0 warnings, 0 \texttt{sorry}, 0 \texttt{native\_\allowbreak decide}, all theorems audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\subsection{Lean~4 Globally Nondegenerate Witnesses (\texorpdfstring{$W_1$--$W_8$}{W1-W8}) and Small-\texorpdfstring{$n$}{n} Records}
+In \texttt{CTLN/Nondegeneracy.lean} and \texttt{CTLN/OpennessBridge.lean}, we formalized \cite[Lemma~2.1]{Liu2026v13} (fixed-$q$ nondegeneracy via polynomial algebra over $\Q$) and a fixed-$P$ Lyapunov perturbation openness bridge. This upgrades all six v1.3 witnesses $W_1$--$W_6$ together with two newly constructed compact arithmetic-spectrum witnesses $W_7$ ($n = 407, q = 4$) and $W_8$ ($n = 5{,}886, q = 6$) to Lean-certified global \texttt{IsNondegenerate} counterexamples (Table~\ref{tab:lean_witnesses}). Note that $W_7$ and $W_8$ trade a modest reduction in threshold ($q = 4.5 \to 4$ and $q = 6.5 \to 6$) for orders-of-magnitude reductions in neuron count relative to $W_5$ ($n = 100{,}339$) and $W_6$ ($n = 10{,}069{,}305$). Crucially, Table~\ref{tab:lean_witnesses} distinguishes direct fixed-$\varepsilon$ subset enumeration ($W_1, W_2$) from existential fixed-$q$ global nondegeneracy via \texttt{OpennessBridge} ($\exists\,\varepsilon > 0$ at exact fixed $q$ for $W_3$--$W_8$, which suffices directly for $q^*(n) \ge q$).
+
+In addition, evolutionary search (\texttt{route\_b\_scout}) produced five exact-rational (\texttt{Fraction} + Routh--Hurwitz) small-$n$ lower-bound records in Table~\ref{tab:small_n}, all explicitly verified at $\varepsilon = 10^{-4}$ (including full exact-rational global nondegeneracy across all $127$ and $255$ subsets for $n = 7, 8$, and exact quotient Routh--Hurwitz + strict positivity for $n = 10, 14, 32$; notably $q^*(14) \ge 207/100 = 2.07$, surpassing $W_3$ at $n = 32, q = 2$ with fewer than half the neurons). Explicit witness matrices, weights, and exact rational parameters for all five records are provided in Appendix~\ref{app:small_n}.
+
+\begin{table}[ht]
+\centering
+\caption{All eight Lean~4.33.1 globally \texttt{IsNondegenerate} certified non-clique CTLN witnesses (Release \texttt{v2.0.0} / commit \texttt{f4855de}). For $W_3$--$W_8$, \texttt{OpennessBridge} certifies existence of legal $\varepsilon > 0$ at exact fixed $q$ (with Lyapunov certificates checked at the concrete seed $\varepsilon$ in each Lean module).}
+\label{tab:lean_witnesses}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r r l l@{}}
+\toprule
+ID & Construction & $m$ & Neurons $n$ & Exact $q$ & Lean~4 Global Certification \\
+\midrule
+$W_1$ & $5$-core + $1$ clone & $6$ & $6$ & $583/500 = 1.166$ & Direct (fixed $\varepsilon$, $63$ subsets) \\
+$W_2$ & $5$-core + $3$ clones & $6$ & $8$ & $33/25 = 1.320$ & Direct (fixed $\varepsilon$, $255$ subsets) \\
+$W_3$ & $k=2$ cascade ($K=25$) & $7$ & $32$ & $2$ & \texttt{OpennessBridge} ($\exists\,\varepsilon$ at fixed $q$) \\
+$W_4$ & $k=2$ cascade ($K=100$) & $7$ & $107$ & $13/5 = 2.600$ & \texttt{OpennessBridge} ($\exists\,\varepsilon$ at fixed $q$) \\
+$W_5$ & $k=3$ v1.3 compact & $10$ & $100{,}339$ & $9/2 = 4.500$ & \texttt{OpennessBridge} ($\exists\,\varepsilon$ at fixed $q$) \\
+$W_6$ & $k=4$ v1.3 compact & $13$ & $10{,}069{,}305$ & $13/2 = 6.500$ & \texttt{OpennessBridge} ($\exists\,\varepsilon$ at fixed $q$) \\
+$W_7$ & $k=3$ arith.\ ($M{=}1, W{=}[2,10]$) & $10$ & $407$ & $4$ & \texttt{OpennessBridge} ($\exists\,\varepsilon$ at fixed $q$) \\
+$W_8$ & $k=4$ arith.\ ($M{=}2, W{=}[2,18,69]$) & $13$ & $5{,}886$ & $6$ & \texttt{OpennessBridge} ($\exists\,\varepsilon$ at fixed $q$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Additional exact-rational (\texttt{Fraction} plus Routh--Hurwitz) small-$n$ records from \texttt{route\_\allowbreak b\_\allowbreak scout}, all explicitly verified at $\varepsilon = 10^{-4}$ ($\delta = q\varepsilon/(1-\varepsilon)$). For $n=7,8$, all $2^n - 1$ principal and column-replacement determinants are verified nonzero at $\varepsilon = 10^{-4}$. For $n=10,14,32$, strict positivity and positive-stability of $M_{\mathrm{quot}}$ persist on an open neighborhood of $\varepsilon = 10^{-4}$ along $\delta(\varepsilon) = q\varepsilon/(1-\varepsilon)$, so combining the blow-up reduction \cite[Lemma~2.2]{Liu2026v13} with the fixed-$q$ nondegeneracy lemma \cite[Lemma~2.1]{Liu2026v13} yields global nondegeneracy at exact fixed $q$ (without invoking single-clone Lemma~\ref{lem:fixedK_bridge}). Full witness data appear in Appendix~\ref{app:small_n}.}
+\label{tab:small_n}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}r r l l l@{}}
+\toprule
+$n$ & $m$ & Exact $q$ & Explicit $\delta$ (at $\varepsilon = 10^{-4}$) & Verification / Highlight \\
+\midrule
+$7$ & $7$ & $637/500 = 1.274$ & $637/4999500$ & Direct global ND ($127$ subsets) \\
+$8$ & $8$ & $331/250 = 1.324$ & $331/2499750$ & Direct global ND ($255$ subsets); beats $W_2$ \\
+$10$ & $7$ & $781/500 = 1.562$ & $71/454500$ & Quotient RH + pos.; breaks Plastic ceiling ($1.3247$) \\
+$14$ & $7$ & $207/100 = 2.070$ & $23/111100$ & Quotient RH + pos.; beats $W_3$ ($n=32, q=2$) \\
+$32$ & $8$ & $1181/500 = 2.362$ & $1181/4999500$ & Quotient RH + pos.; two zero-column clone classes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean~4 Formalization of General Core Modules and Theorem Mapping}
+Beyond the finite witnesses $W_1$--$W_8$, we formalized four general core lemmas of Theorem~\ref{thm:superlog} in Lean~4.33.1 (zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, standard axioms only). Table~\ref{tab:lean_map} records the exact module-to-paper mapping verified in public Release \texttt{v2.0.0} (incorporating commit \texttt{f4855de}).
+
+\begin{table}[ht]
+\centering
+\caption{Exact correspondence between Lean~4.33.1 modules (Release \texttt{v2.0.0} / commit \texttt{f4855de}, 3,406 jobs, standard axioms only) and statements in this paper.}
+\label{tab:lean_map}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Lean~4 Module & Verified Key Theorems (namespace \texttt{CTLN}) & Paper Statement \\
+\midrule
+\texttt{Nondegeneracy.lean} & \texttt{fixed\_q\_nondegenerate\_finite\_exceptions}, & Fixed-$q$ ND \\
+ & \texttt{exists\_eps\_nondegenerate\_in\_Ioo} & (\cite[Lem.~2.1]{Liu2026v13}) \\
+\texttt{OpennessBridge.lean} & \texttt{exists\_globally\_nondegenerate\_blowup\_of\_lyapunov}, & Table~\ref{tab:lean_witnesses} \\
+ & \texttt{all\_six\_witnesses\_globally\_nondegenerate} & ($W_1$--$W_6$) \\
+\texttt{Witness/W7..W8.lean} & \texttt{exists\_globally\_nondegenerate\_counterexample} & Table~\ref{tab:lean_witnesses} ($W_7, W_8$) \\
+\texttt{IVTBracketing.lean} & \texttt{logCothHalf\_riemann\_sum\_le} ($< 5/2$), & Lemma~\ref{lem:ivt} (general $k, u, h$; \\
+ & \texttt{wilkinsonCond\_le\_subexp}, \texttt{ivt\_tight\_root\_bracketing}, & rational majorant $< 5/2$) \\
+ & \texttt{perturbed\_poly\_eq\_prod\_roots}, & \\
+ & \texttt{perturbed\_freq\_hasUniformSpacing} & \\
+\texttt{RealPartSpectral.lean} & \texttt{real\_part\_sum\_le}, \texttt{cascadeFactorPoly\_hurwitz}, & Lemma~\ref{lem:realpart} (general \\
+ & \texttt{cascadeFactorPoly\_root\_real\_part\_bound}, & $k \ge 3$, $\tilde{\Delta} \ge 2$) \\
+ & \texttt{cascadeFactorPoly\_vertical\_line\_lower\_bound} & \\
+\texttt{ShermanMorrison.lean} & \texttt{smMatrix\_inv\_eq}, \texttt{shermanMorrison\_exact\_cancellation}, & Lemma~\ref{lem:finiteK}(1) \\
+ & \texttt{reducedCloneMatrix\_charpoly\_eq}, & (arbitrary field $\mathbb{F}$ \\
+ & \texttt{det\_sub\_effectivePerturbedMatrix} & and index set) \\
+\texttt{AffinePositivity.lean} & \texttt{affineALevel\_bounds}, \texttt{affineBLevel\_bounds}, & Proposition~\ref{prop:positivity} (general \\
+ & \texttt{bottomX\_bounds}, \texttt{cascadeSolution\_solves\_core\_system}, & $k \ge 3$, $W_0 \ge 4$, \\
+ & \texttt{cascadeSolution\_strictly\_positive} & $1 \le W_j \le k(k+1)M^2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Strict Verification Scope and Public Archive]\label{rem:scope}
+The Lean~4 formalization certifies (i) all eight finite globally nondegenerate witnesses $W_1$--$W_8$ and (ii) the four general core modules in Table~\ref{tab:lean_map} (note that \texttt{IVTBracketing.lean} replaces $\pi^2/4 \approx 2.467$ by the elementary rational antiderivative bound $29118575/11655261 < 5/2$, closing $6 - 2.5 = 3.5 > 0$ without measure theory or the Basel series, and bridges directly into \texttt{RealPartSpectral.lean}). End-to-end Lean formalization of the specific sub-exponential rounding instantiation (Lemmas~\ref{lem:target_bounds}--\ref{lem:rel_err}), the Voronoi and split-ladder resolvent bounds (Lemmas~\ref{lem:voronoi}--\ref{lem:finiteK}(2)--(3)), and Theorem~\ref{thm:superlog} as a single Lean statement is not claimed here and remains follow-up work. The full Lean~4.33.1 formalization (incorporating commit \texttt{f4855de} on branch \texttt{paper3-superlog}) is publicly hosted on GitHub at \url{https://github.com/liuweid95-hash/ctln-unbounded-thresholds} (Release \texttt{v2.0.0}; Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24619309}{\texttt{10.5281/zenodo.24619309}}), while preserving the original Paper~2 archival baseline at tag \texttt{v1.0.2}.
+\end{remark}
+
+\section{Discussion, Heuristic Scaling Observations, and Open Questions}\label{sec:discussion}
+
+Theorem~\ref{thm:superlog} narrows the asymptotic growth rate of $q^*(n)$ to
+\[
+\Omega\bigl((\log n)^2\bigr) \le q^*(n) \le n - 2 \qquad (n \ge 3),
+\]
+leaving a wide gap between super-logarithmic and linear growth.
+
+\paragraph{Heuristic Scaling Observations (Conjectural).}
+Within the specific serial cascade family of Section~\ref{sec:const}, balancing the worst-case Wilkinson condition factor $\exp((\pi^2/C)\sqrt{k})$ against the coefficient-rounding accuracy $\exp(-2\Lambda\sqrt{k})$ produces the sufficient stability condition $2\Lambda > \pi^2/C$ (which reduces to $C > \pi$ in the unscaled heuristic $\Lambda = C/2$). By contrast, polynomial spectra $\omega_j = L j^p$ incur exponential Wilkinson conditioning $\kappa_k = e^{\Theta(k)}$, which heuristically explains why our sub-exponential spectrum $e^{C\sqrt{j}}$ outperformed polynomial spectra in numerical experiments. Similarly, attempting to realize $k$ independent bounded-size parallel oscillator branches each carrying its own negative-diagonal column ($r_{b_j} = 1$) encounters trace pressure from Theorem~\ref{thm:obstructions}(b) ($q + 1 < m/k = O(1)$). We emphasize, however, that these observations are heuristic: worst-case Wilkinson bounds do not rule out structured error cancellations, and Theorem~\ref{thm:obstructions}(b) alone does not impose a lower bound on the physical neuron count $n$ in terms of $m$. Whether general single-clone-block quotient architectures are bounded above by $O((\log n)^2)$ remains open.
+
+\paragraph{Open Problems.}
+\begin{enumerate}
+\item \emph{Beyond $(\log n)^2$:} Does there exist a family of non-clique CTLNs—either via structured non-quotient graphs, multi-block architectures, or cancellation-preserving quotient designs—achieving polynomial growth $q^*(n) = \Omega(n^\alpha)$ for some $\alpha > 0$?
+\item \emph{Tightening the upper bound:} Can Geneson's linear upper bound $q^*(n) \le n - 2$ ($n \ge 3$) be improved (for example to $c n$ with $c < 1$, or to a sublinear bound $o(n)$) by combining Theorem~\ref{thm:obstructions}(a) with second-order constraints on $\tr(B^2)$?
+\end{enumerate}
+
+\section*{AI Assistance Disclosure}
+
+Large language model assistants (Gemini, Antigravity, and GPT-based red-team review) were used as research and drafting aids for numerical exploration, red-team proof auditing, Lean~4 formalization engineering, and LaTeX manuscript preparation. The author takes full responsibility for the final content of this paper. The exact scope and methodology of machine-checked formalization (Lean~4.33.1 under standard axioms) and exact-rational computational verification are detailed in Section~\ref{sec:lean} and Appendix~\ref{app:small_n}.
+
+\begin{thebibliography}{9}
+\bibitem{Geneson2026}
+J.~Geneson, \emph{A six-neuron counterexample to the target-free clique conjecture}, arXiv:2607.21396, July 2026.
+
+\bibitem{Liu2026v13}
+W.~Liu, \emph{Unbounded parameter thresholds for non-clique stable fixed points in combinatorial threshold-linear networks}, arXiv:2612.00072 [math.CO], November 2026; companion Lean~4 archive Concept DOI: \href{https://doi.org/10.5281/zenodo.24619309}{10.5281/zenodo.24619309}.
+
+\bibitem{He2026}
+Z.~He, \emph{A logarithmic lower bound for the non-clique CTLN stability threshold}, Zenodo preprint, December 3, 2026, DOI: \href{https://doi.org/10.5281/zenodo.24798616}{10.5281/zenodo.24798616}.
+
+\bibitem{MorrisonDegeratuItskovCurto2024}
+K.~Morrison, A.~Degeratu, V.~Itskov, and C.~Curto, \emph{Diversity of emergent dynamics in competitive threshold-linear networks}, SIAM Journal on Applied Dynamical Systems \textbf{23} (2024), no.~1, 855--884.
+
+\bibitem{ParmeleeAlvarezCurtoMorrison2022}
+C.~Parmelee, J.~Londono~Alvarez, C.~Curto, and K.~Morrison, \emph{Sequential attractors in combinatorial threshold-linear networks}, SIAM Journal on Applied Dynamical Systems \textbf{21} (2022), no.~2, 1597--1630.
+
+\bibitem{CurtoGenesonsurvey}
+C.~Curto, J.~Geneson, and K.~Morrison, \emph{Fixed points of competitive threshold-linear networks}, Neural Computation \textbf{31} (2019), 94--155.
+\end{thebibliography}
+
+\appendix
+\section{Explicit Small-\texorpdfstring{$n$}{n} Witness Data}\label{app:small_n}
+
+For self-contained reproducibility of Table~\ref{tab:small_n}, we record the exact $m \times m$ non-edge matrices $N_0 \in \{0,1\}^{m\times m}$, class weight vectors $w \in \Z^m_{\ge 1}$ ($\sum_{j=0}^{m-1} w_j = n$), and exact rational parameters $(\varepsilon,\delta,q)$ for all five small-$n$ records discovered by \texttt{route\_\allowbreak b\_\allowbreak scout}. Class indices are $0$-based ($\{0,\dots,m-1\}$); a listed ordered pair $(i,j)$ denotes $(N_0)_{ij} = 1$ (i.e., $j \not\to i$ in the base directed graph, $i \neq j$), and all unlisted entries are $0$. At $\varepsilon = 1/10000$ and $\delta = q\varepsilon/(1-\varepsilon)$, exact rational arithmetic (\texttt{fractions.Fraction}) verifies both strict positivity of the unique solution $y^* \in \Q^m_{>0}$ to $M_{\mathrm{quot}} y^* = \1_m$ and strict positivity of all characteristic coefficients and Routh--Hurwitz pivots of $\det(z I_m + M_{\mathrm{quot}})$ (positive-stability of $M_{\mathrm{quot}}$).
+
+\paragraph{1. Headline compact witness ($n = 14$, $m = 7$, $q = 207/100 = 2.070$).}
+Parameters: $\varepsilon = 1/10000$, $\delta = 23/111100$, weights $w = (1, 1, 1, 1, 1, 1, 8)$ (class $6$ is a zero-column clone class of weight $8$). The $7 \times 7$ non-edge matrix $N_0$ ($11$ nonzero entries) is:
+\[
+N_0 =
+\begin{pmatrix}
+0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+1 & 0 & 0 & 0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+1 & 0 & 1 & 0 & 0 & 1 & 0 \\
+1 & 1 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 1 & 0 & 0 & 0
+\end{pmatrix}.
+\]
+Its exact fixed point satisfies $\min_i y^*_i \approx 3.46 \times 10^{-2} > 0$, and $M_{\mathrm{quot}}$ is positive-stable.
+
+\paragraph{2. Remaining four Table~\ref{tab:small_n} witnesses.}
+{\small
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item \textbf{$n = 7$, $m = 7$ (\texttt{Scout\_n7\_q1274}):} $q = 637/500$, $\varepsilon = 1/10000$, $\delta = 637/4999500$, $w = (1,1,1,1,1,1,1)$. Nonzero entries of $N_0$ ($12$ pairs): $(0,1)$, $(0,2)$, $(1,3)$, $(1,4)$, $(2,1)$, $(2,4)$, $(3,2)$, $(4,0)$, $(4,1)$, $(4,3)$, $(5,2)$, $(6,2)$. Direct exact-rational enumeration confirms all $2^7 - 1 = 127$ principal and column-replacement determinants are nonzero at $\varepsilon = 1/10000$, with $\min_i y^*_i \approx 6.80 \times 10^{-3} > 0$.
+
+\item \textbf{$n = 8$, $m = 8$ (\texttt{Scout\_n8\_q1324}):} $q = 331/250$, $\varepsilon = 1/10000$, $\delta = 331/2499750$, $w = \1_8$. Nonzero entries of $N_0$ ($13$ pairs): the same $12$ pairs as $n = 7$ together with $(7,2)$. Direct exact-rational enumeration confirms all $2^8 - 1 = 255$ principal and column-replacement determinants are nonzero at $\varepsilon = 1/10000$, with $\min_i y^*_i \approx 6.74 \times 10^{-5} > 0$.
+
+\item \textbf{$n = 10$, $m = 7$ (\texttt{QuotientScout\_\allowbreak n10\_\allowbreak m7\_\allowbreak q1562}):} $q = 781/500$, $\varepsilon = 1/10000$, $\delta = 71/454500$, $w = (1,1,1,1,1,1,4)$ (zero-column clone class $6$). Nonzero entries of $N_0$ ($12$ pairs): $(0,3)$, $(1,0)$, $(1,2)$, $(1,4)$, $(2,3)$, $(3,1)$, $(4,0)$, $(4,2)$, $(4,5)$, $(5,0)$, $(5,1)$, $(6,5)$, with $\min_i y^*_i \approx 2.13 \times 10^{-2} > 0$.
+
+\item \textbf{$n = 32$, $m = 8$ (\texttt{QuotientScout\_\allowbreak n32\_\allowbreak m8\_\allowbreak q2362}):} $q = 1181/500$, $\varepsilon = 1/10000$, $\delta = 1181/4999500$, $w = (1,1,2,1,1,1,1,24)$ (two zero-column clone classes $6$ and $7$, of weights $1$ and $24$). Nonzero entries of $N_0$ ($12$ pairs): $(0,3)$, $(1,2)$, $(1,4)$, $(2,3)$, $(3,1)$, $(4,0)$, $(4,2)$, $(4,5)$, $(5,0)$, $(5,1)$, $(6,5)$, $(7,4)$, with $\min_i y^*_i \approx 3.54 \times 10^{-3} > 0$.
+\end{itemize}
+}
+
+\end{document}
